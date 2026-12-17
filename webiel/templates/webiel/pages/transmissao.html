@@ -1,0 +1,71 @@
+{% extends 'webiel/pages/painel_base.html' %}
+{% block titulo %}Transmissão em Direto{% endblock %}
+{% block conteudo %}
+<div class="pn-page">
+  <div>
+    <h2>Transmissão em Direto</h2>
+    <p>O link do YouTube inserido aqui aparece na secção “Cultos Online” do site.</p>
+  </div>
+  <div class="pn-actions">
+    <a href="{% url 'webiel:conteudo' %}" class="pn-btn"><i class="bi bi-arrow-left"></i> Conteúdo do Site</a>
+    <a href="{% url 'webiel:home' %}#pregacao" target="_blank" class="pn-btn"><i class="bi bi-box-arrow-up-right"></i> Ver no site</a>
+  </div>
+</div>
+
+<div class="pn-cols">
+  <section class="pn-card">
+    <div class="pn-card-h"><h3><small>NOVO LINK</small>Inserir transmissão</h3></div>
+    <form method="post" class="pn-form" novalidate>
+      {% csrf_token %}
+      <div class="full">
+        <label for="{{ form.url.id_for_label }}">Link do YouTube</label>
+        {{ form.url }}
+        {% for e in form.url.errors %}<div class="err">{{ e }}</div>{% endfor %}
+        <div class="help">Serve o endereço do vídeo, de uma transmissão em direto (/live/) ou o curto (youtu.be).</div>
+      </div>
+      <div class="full">
+        <label for="{{ form.titulo.id_for_label }}">Título (opcional)</label>
+        {{ form.titulo }}
+      </div>
+      <div class="full chk">{{ form.activo }} <label for="{{ form.activo.id_for_label }}">Mostrar no site já</label></div>
+      <div class="full acts"><button class="pn-btn primary" type="submit"><i class="bi bi-check2-circle"></i> Guardar e publicar</button></div>
+    </form>
+  </section>
+
+  <section class="pn-card">
+    <div class="pn-card-h"><h3><small>NO SITE AGORA</small>Pré-visualização</h3></div>
+    {% if atual %}
+      <div class="pn-embed"><iframe src="https://www.youtube.com/embed/{{ atual.video_id }}?rel=0" title="Pré-visualização" loading="lazy" allowfullscreen></iframe></div>
+      <p style="margin:.6rem 0 0"><strong>{{ atual.titulo|default:"Sem título" }}</strong><br><small style="color:var(--ink-soft)">Actualizado em {{ atual.updated_at|date:"d/m/Y H:i" }}</small></p>
+    {% else %}
+      <p class="pn-vazio"><i class="bi bi-info-circle"></i> Nenhuma transmissão activa. O site mostra a mensagem “Em breve”.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="pn-card" style="margin-top:1rem">
+  <div class="pn-card-h"><h3><small>HISTÓRICO</small>Transmissões anteriores</h3></div>
+  {% if historico %}
+  <div class="pn-table-wrap">
+    <table class="pn-table">
+      <thead><tr><th>Título</th><th>Link</th><th>Data</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+      {% for t in historico %}
+        <tr>
+          <td data-l="Título">{{ t.titulo|default:"—" }}</td>
+          <td data-l="Link"><a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.url|truncatechars:40 }}</a></td>
+          <td data-l="Data">{{ t.created_at|date:"d/m/Y H:i" }}</td>
+          <td data-l="Estado"><span class="pn-tag {% if t.activo %}ok{% endif %}">{% if t.activo %}No site{% else %}Oculta{% endif %}</span></td>
+          <td>
+            <form class="pn-inline" method="post" action="{% url 'webiel:transmissao_acao' t.pk 'mostrar' %}">{% csrf_token %}{% if not t.activo %}<button class="pn-btn sm" type="submit">Mostrar</button>{% endif %}</form>
+            {% if t.activo %}<form class="pn-inline" method="post" action="{% url 'webiel:transmissao_acao' t.pk 'ocultar' %}">{% csrf_token %}<button class="pn-btn sm" type="submit">Ocultar</button></form>{% endif %}
+            <form class="pn-inline" method="post" action="{% url 'webiel:transmissao_acao' t.pk 'apagar' %}" onsubmit="return confirm('Apagar esta transmissão?')">{% csrf_token %}<button class="pn-btn sm danger" type="submit">Apagar</button></form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="pn-vazio"><i class="bi bi-info-circle"></i> Ainda não há transmissões.</p>{% endif %}
+</section>
+{% endblock %}

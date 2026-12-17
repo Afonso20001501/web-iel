@@ -5,5 +5,15 @@
 
 {% block content %}
        {% include 'webiel/partials/contato_iel.html'%}
+
+<section class="py-4" id="cta-oracao">
+  <div class="container text-center">
+    <div class="p-4" style="background:#fff;border-radius:18px;box-shadow:0 10px 35px rgba(0,0,0,.08);border:1px solid rgba(38,89,157,.08)">
+      <h5 style="color:#1f2937;font-weight:700">Precisa que oremos consigo?</h5>
+      <p class="text-muted mb-3">Envie o seu pedido de oração ou preocupação. A equipa pastoral recebe-o e responde.</p>
+      <a href="{% url 'membros:pedido_publico' %}" class="btn btn-primary">Enviar pedido de oração</a>
+    </div>
+  </div>
+</section>
 {% endblock content %}
 

@@ -1,300 +1,410 @@
-
-<!DOCTYPE html>
-<html lang="pt"> 
+{% load static %}<!DOCTYPE html>
+<html lang="pt">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Realize a sua inscrição</title>
+    <title>Inscrição em Actividades — Igreja Evangélica do Lubango</title>
+    <meta name="description" content="Inscreva-se nas actividades da Igreja Evangélica do Lubango e pague em uma ou duas prestações.">
+    <link rel="icon" type="image/png" href="{% static 'webiel/img/icons/logo.png' %}">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-   
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root{--ink:#182747;--ink-soft:#515c74;--wine:#752229;--wine-dk:#5d1a20;--gold:#b28938;--gold-soft:#f8eccf;--bg:#faf7f1;--card:#fff;--line:#dad4c7;--field:#fbf9f5;--ok:#2f7d4a;--ok-soft:#e4f2e8;--bad:#a42a31}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body.rg{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:"Public Sans",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;margin:0;color:var(--ink)}
+.hidden{display:none!important}
+.fade-in{animation:rgIn .35s ease both}
+@keyframes rgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-</head> 
+/* barra superior */
+.rg-top{background:#fff;border-bottom:1px solid var(--line)}
+.rg-top-in{max-width:68rem;margin:0 auto;padding:.7rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.rg-marca{display:inline-flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--ink)}
+.rg-marca img{width:2.6rem;height:2.6rem;object-fit:contain}
+.rg-marca b{display:block;font-family:"Fraunces",Georgia,serif;font-size:1.05rem;line-height:1.15}
+.rg-marca small{display:block;font-size:.68rem;letter-spacing:.18em;color:var(--gold);font-weight:600}
+.rg-voltar{display:inline-flex;align-items:center;gap:.4rem;color:var(--wine);text-decoration:none;font-weight:600;font-size:.88rem;padding:.45rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.rg-voltar:hover{background:var(--gold-soft)}
 
-<body class="bg-gray-50 min-h-screen flex flex-col">
-    <!-- CSRF Token -->
+/* cabeçalho de página */
+.rg-hero{background:linear-gradient(135deg,#182747 0%,#22345f 60%,#752229 140%);color:#fff;padding:2.6rem 1.25rem 4.6rem;text-align:center;position:relative}
+.rg-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(40rem 16rem at 90% 0%,rgba(178,137,56,.25),transparent 60%);pointer-events:none}
+.rg-hero>*{position:relative;z-index:1}
+.rg-hero h1{color:#fff;font-size:clamp(1.7rem,4vw,2.4rem);margin-bottom:.5rem}
+.rg-hero p{margin:0 auto;max-width:36rem;color:#dfe5f3;font-size:1rem}
+.rg-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1.2rem}
+.rg-chips span{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .8rem;border:1px solid rgba(255,255,255,.3);border-radius:999px;font-size:.8rem;color:#f3e3b4}
+
+.rg-main{width:100%;max-width:62rem;margin:-3rem auto 0;padding:0 1rem 2.5rem;flex:1;position:relative;z-index:2}
+.rg-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(24,39,71,.06),0 14px 40px rgba(24,39,71,.1)}
+
+/* progresso */
+.rg-stepper{list-style:none;margin:0 0 1rem;padding:1rem 1.2rem;display:flex;justify-content:space-between;gap:.5rem;counter-reset:s}
+.rg-stepper li{flex:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;position:relative;text-align:center}
+.rg-stepper li+li::before{content:"";position:absolute;top:1.1rem;right:50%;width:100%;height:2px;background:var(--line);z-index:0}
+.step-indicator{position:relative;z-index:1;width:2.25rem;height:2.25rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;background:#ece7db;color:var(--ink-soft);border:2px solid #ece7db;transition:.2s}
+.step-indicator.active{background:var(--wine);border-color:var(--wine);color:#fff;box-shadow:0 0 0 4px rgba(117,34,41,.15)}
+.step-indicator.completed{background:var(--ok);border-color:var(--ok);color:#fff;font-size:0}
+.step-indicator.completed::before{content:"\F26E";font-family:"bootstrap-icons";font-size:1.1rem}
+.rg-stepper em{font-style:normal;font-size:.76rem;font-weight:600;color:var(--ink-soft)}
+.rg-stepper li:has(.active) em{color:var(--wine)}
+
+/* segunda prestação */
+.rg-second{padding:1.3rem 1.4rem;margin-bottom:1rem}
+.rg-second h2{font-size:1.15rem;display:flex;align-items:center;gap:.5rem}
+.rg-second h2 i{color:var(--gold)}
+.rg-second>p{margin:.25rem 0 .9rem;font-size:.88rem;color:var(--ink-soft)}
+.rg-busca{display:flex;gap:.6rem}
+.rg-busca input{flex:1;min-width:0}
+.rg-res{margin-top:1.2rem;padding-top:1.2rem;border-top:1px dashed var(--line)}
+.rg-res h3{font-size:1.1rem;margin-bottom:.8rem}
+
+/* etapas */
+.rg-body{padding:2rem 2rem 1.8rem}
+.rg-titulo{text-align:center;margin-bottom:1.6rem}
+.rg-titulo h2{font-size:1.6rem}
+.rg-titulo p{margin:.3rem 0 0;color:var(--ink-soft);font-size:.92rem}
+.rg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem 1.2rem}
+.rg-full{grid-column:1/-1}
+.rg-sec{grid-column:1/-1;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--wine);margin-top:.6rem;padding-bottom:.4rem;border-bottom:1px solid var(--line)}
+.fld label,.rg label.lb{display:block;font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);margin-bottom:.35rem}
+.fld label span{color:var(--wine)}
+.rg input[type=text],.rg input[type=email],.rg input[type=tel],.rg input[type=date],.rg input[type=number],.rg input[type=file],.rg select,.rg textarea{width:100%;padding:.7rem .85rem;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}
+.rg textarea{resize:vertical}
+.rg input:focus,.rg select:focus,.rg textarea:focus{outline:0;border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(178,137,56,.22)}
+.rg input[readonly]{background:#f1eee7;color:var(--ink-soft)}
+.rg input[type=file]{padding:.55rem}
+.error-message{display:none;margin-top:.35rem;font-size:.82rem;color:var(--bad)}
+.error-message.active{display:block}
+
+/* actividades */
+.activities{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}
+.activity-card{cursor:pointer;text-align:center;padding:1.5rem 1.1rem;border:2px solid var(--line);border-radius:14px;background:#fff;transition:.18s;display:flex;flex-direction:column;align-items:center}
+.activity-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 24px rgba(24,39,71,.1)}
+.activity-card.selected{border-color:var(--wine);background:#fdf6f4;box-shadow:0 0 0 3px rgba(117,34,41,.12)}
+.ac-icon{width:4rem;height:4rem;border-radius:50%;background:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:2rem;margin-bottom:.8rem}
+.ac-title{font-family:"Fraunces",Georgia,serif;font-size:1.15rem;font-weight:700;margin:0 0 .4rem}
+.ac-desc{font-size:.86rem;color:var(--ink-soft);margin:0 0 .9rem;flex:1}
+.ac-price{font-weight:700;font-size:1.15rem;color:var(--wine);padding:.2rem .8rem;background:var(--gold-soft);border-radius:999px}
+.rg-load{grid-column:1/-1;text-align:center;padding:2rem;color:var(--ink-soft)}
+.rg-spin{display:inline-block;width:2rem;height:2rem;border:3px solid var(--line);border-top-color:var(--wine);border-radius:50%;animation:rgSp .8s linear infinite}
+@keyframes rgSp{to{transform:rotate(360deg)}}
+.rg-erro{grid-column:1/-1;text-align:center;padding:1.5rem;color:var(--bad)}
+
+/* resumo e pagamento */
+.rg-pay{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.rg-resumo{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:1.3rem}
+.rg-resumo h3,.rg-metodo h3{font-size:1.1rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+.rg-resumo h3 i,.rg-metodo h3 i{color:var(--gold)}
+.rs-row{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-bottom:1px solid #ece7db;font-size:.88rem;color:var(--ink-soft)}
+.rs-row span:last-child{font-weight:600;color:var(--ink);text-align:right;word-break:break-word}
+.rs-total{display:flex;justify-content:space-between;align-items:center;margin-top:.9rem;padding:.8rem 1rem;border-radius:10px;background:var(--ink);color:#fff;font-weight:600}
+.rs-total strong{font-family:"Fraunces",Georgia,serif;font-size:1.4rem;color:#f3d98e}
+.rs-total.rest strong{color:#ffb4b8}
+.payment-method,.payment-method-second{display:flex;align-items:center;gap:.9rem;padding:.9rem 1rem;margin-top:.7rem;border:2px solid var(--line);border-radius:12px;cursor:pointer;background:#fff;transition:.15s}
+.payment-method:hover,.payment-method-second:hover{border-color:var(--gold)}
+.payment-method.selected,.payment-method-second.selected{border-color:var(--wine);background:#fdf6f4}
+.pm-ic{width:2.6rem;height:2.6rem;border-radius:10px;background:var(--gold-soft);color:var(--wine);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex:none}
+.payment-method b,.payment-method-second b{display:block;font-size:.95rem}
+.payment-method small,.payment-method-second small{color:var(--ink-soft);font-size:.8rem}
+.rg-iban{margin-top:1.1rem;padding:1rem;border-radius:12px;background:var(--bg);border:1px dashed var(--gold);font-size:.88rem}
+.rg-iban p{margin:0}
+.rg-iban .iban{font-weight:700;letter-spacing:.03em;color:var(--ink);font-size:.95rem}
+.rg-sub{margin-top:1rem}
+
+/* botões */
+.rg-nav{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-top:1.8rem;padding-top:1.3rem;border-top:1px solid var(--line)}
+.rg-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.5rem;border-radius:10px;border:1px solid transparent;font:inherit;font-weight:600;font-size:.95rem;cursor:pointer;transition:.15s;text-decoration:none}
+.rg-btn.pri{background:linear-gradient(180deg,var(--wine),var(--wine-dk));color:#fff;box-shadow:0 6px 16px rgba(117,34,41,.25)}
+.rg-btn.pri:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 22px rgba(117,34,41,.32)}
+.rg-btn.ok{background:linear-gradient(180deg,#368a53,var(--ok));color:#fff;box-shadow:0 6px 16px rgba(47,125,74,.25)}
+.rg-btn.sec{background:#fff;color:var(--ink);border-color:var(--line)}
+.rg-btn.sec:hover{background:var(--bg)}
+.rg-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.rg-solo{text-align:center;margin-top:1.6rem}
+
+/* confirmação */
+.rg-ok{text-align:center;padding:1rem 0 .5rem}
+.rg-ok .tick{width:5rem;height:5rem;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:inline-flex;align-items:center;justify-content:center;font-size:2.8rem;margin-bottom:1rem}
+.rg-ok h2{font-size:1.9rem;color:var(--ok)}
+.rg-ok>p{color:var(--ink-soft);margin:.4rem 0 1.4rem}
+.rg-conf{max-width:32rem;margin:0 auto 1.6rem;text-align:left;background:var(--ok-soft);border:1px solid #bcdcc6;border-radius:14px;padding:1.2rem 1.3rem}
+.rg-conf h3{font-size:1rem;color:#245c39;margin-bottom:.4rem;display:flex;align-items:center;gap:.5rem}
+.rg-conf p{margin:.2rem 0;font-size:.9rem;color:#2c5039}
+.rg-conf .font-bold{color:var(--ok)}
+.rg-acoes{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap}
+.font-semibold{font-weight:600}.font-bold{font-weight:700}.text-green-600{color:var(--ok)}.text-red-600{color:var(--bad)}.mt-4{margin-top:1rem}
+
+/* rodapé */
+.rg-foot{text-align:center;padding:1.3rem 1rem;font-size:.78rem;color:var(--ink-soft);border-top:1px solid var(--line);background:#fff}
+.rg-foot a{color:var(--wine);text-decoration:none;font-weight:600}
+
+@media(max-width:860px){.rg-pay{grid-template-columns:1fr}}
+@media(max-width:600px){
+  .rg-hero{padding:1.8rem 1rem 4rem}
+  .rg-body{padding:1.4rem 1.1rem}
+  .rg-grid,.activities{grid-template-columns:1fr}
+  .rg-stepper{padding:.8rem .4rem}.rg-stepper em{font-size:.66rem}
+  .rg-busca{flex-direction:column}
+  .rg-nav{flex-direction:column-reverse}.rg-nav .rg-btn{width:100%}
+  .rg-voltar span{display:none}
+  .rg-acoes .rg-btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    </style>
+</head>
+
+<body class="rg">
     {% csrf_token %}
-    <!-- Header -->
-    <div class="gradient-bg text-white py-8">
-        <div class="container mx-auto px-4 text-center">
-            <h1 class="text-4xl font-bold mb-2">🎉 Faça a sua Inscrição!</h1>
-            <p class="text-xl opacity-90">Participe das nossas actividades incríveis</p>
-        </div>
-    </div>
 
-    <!-- Second Payment Section -->
-    <div class="container mx-auto px-4 py-6">
-        <h2 class="text-2xl font-bold text-gray-800 mb-4">Já fez a sua Inscrição? Pague a Segunda Prestação!</h2>
-        <div class="flex gap-4">
-            <input type="text" id="searchQuery" class="flex-grow px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500" placeholder="Referência do pagamento ou Nome">
-            <button id="searchBtn" class="bg-blue-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-600">Buscar</button>
+    <header class="rg-top">
+        <div class="rg-top-in">
+            <a class="rg-marca" href="{% url 'webiel:home' %}">
+                <img src="{% static 'webiel/img/icons/logo.png' %}" alt="Logótipo da IEL">
+                <span><b>Igreja Evangélica do Lubango</b><small>U.I.E.A</small></span>
+            </a>
+            <a class="rg-voltar" href="{% url 'webiel:home' %}"><i class="bi bi-arrow-left"></i><span>Voltar ao site</span></a>
         </div>
-        <div id="searchResults" class="mt-6 hidden">
-            <div class="bg-white rounded-2xl shadow-xl p-6">
-                <h3 class="text-xl font-semibold mb-4">Detalhes da Inscrição</h3>
-                <div id="inscricaoSummary" class="space-y-3"></div>
-                <hr class="my-4">
-                <div class="flex justify-between text-xl font-bold">
-                    <span>Restante:</span>
-                    <span id="remainingAmount" class="text-red-600">Kz 0</span>
-                </div>
-                <!-- Payment methods for second payment -->
-                <h3 class="text-xl font-semibold mt-6 mb-4">💰 Método de Pagamento</h3>
-                <div class="space-y-3">
-                    <div class="payment-method-second border-2 border-gray-200 rounded-lg p-4 flex items-center cursor-pointer" data-method="mao">
-                        <div class="text-2xl mr-3">💵</div>
-                        <div>
-                            <div class="font-semibold">Dinheiro em Espécie</div>
-                            <div class="text-sm text-gray-600">Pagamento em dinheiro</div>
-                        </div>
-                    </div>
-                    <div class="payment-method-second border-2 border-gray-200 rounded-lg p-4 flex items-center cursor-pointer" data-method="transferencia">
-                        <div class="text-2xl mr-3">🏦</div>
-                        <div>
-                            <div class="font-semibold">Transferência Bancária via IBAN</div>
-                            <div class="text-sm text-gray-600">Pagamento por transferência bancária</div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Details for second payment -->
-                <div id="maoDetailsSecond" class="mt-6 hidden">
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">Valor da Segunda Prestação *</label>
-                    <input type="number" id="valorEntradaSecond" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg" readonly>
-                </div>
-                <div id="transferenciaDetailsSecond" class="mt-6 hidden">
-                    <p class="text-gray-600 mb-2">Transfira para:</p>
-                    <p class="font-semibold">IBAN: AO06 0006 0000 0000 0000 0000 23</p>
-                    <p class="font-semibold mb-4">Igreja Evangélica do Lubango</p>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">Upload do Comprovativo *</label>
-                    <input type="file" id="comprovativoSecond" accept="image/png,image/jpeg,application/pdf" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg">
-                    <label class="block text-sm font-semibold text-gray-700 mt-4 mb-2">Valor da Transferência *</label>
-                    <input type="number" id="valorTransferenciaSecond" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg" readonly>
-                </div>
-                <button id="paySecondBtn" class="mt-6 bg-green-500 text-white px-8 py-3 rounded-full font-semibold disabled:opacity-50" disabled>
-                    Pagar Segunda Prestação ➡️
-                </button>
+    </header>
+
+    <section class="rg-hero">
+        <h1>Inscrição em Actividades</h1>
+        <p>Escolha a actividade, preencha os seus dados e pague em uma ou duas prestações. Receberá um comprovativo no final.</p>
+        <div class="rg-chips">
+            <span><i class="bi bi-grid"></i> Escolha a actividade</span>
+            <span><i class="bi bi-person-lines-fill"></i> Preencha os dados</span>
+            <span><i class="bi bi-wallet2"></i> Pague em 1 ou 2 prestações</span>
+        </div>
+    </section>
+
+    <main class="rg-main">
+
+        <!-- Segunda prestação -->
+        <section class="rg-card rg-second">
+            <h2><i class="bi bi-arrow-repeat"></i> Já se inscreveu? Pague a segunda prestação</h2>
+            <p>Procure a sua inscrição pela referência do pagamento ou pelo nome.</p>
+            <div class="rg-busca">
+                <input type="text" id="searchQuery" placeholder="Referência do pagamento ou nome" aria-label="Referência ou nome">
+                <button id="searchBtn" type="button" class="rg-btn pri"><i class="bi bi-search"></i> Procurar</button>
             </div>
-        </div>
-    </div>
 
-    <!-- Progress Steps -->
-    <div class="container mx-auto px-4 py-6">
-        <div class="flex justify-center items-center space-x-4 mb-8">
-            <div class="step-indicator active w-10 h-10 rounded-full flex items-center justify-center font-semibold">1</div>
-            <div class="w-16 h-1 bg-gray-300"></div>
-            <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-gray-300">2</div>
-            <div class="w-16 h-1 bg-gray-300"></div>
-            <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-gray-300">3</div>
-            <div class="w-16 h-1 bg-gray-300"></div>
-            <div class="step-indicator w-10 h-10 rounded-full flex items-center justify-center font-semibold bg-gray-300">4</div>
-        </div>
-    </div>
+            <div id="searchResults" class="rg-res hidden">
+                <h3>Detalhes da inscrição</h3>
+                <div id="inscricaoSummary"></div>
+                <div class="rs-total rest"><span>Valor em falta</span><strong id="remainingAmount">Kz 0</strong></div>
 
-    <!-- Main Form Container -->
-    <div class="container mx-auto px-4 pb-8 flex-grow">
-        <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
-            
-            <!-- Step 1: Escolha da Atividade -->
-            <div id="step1" class="p-8 fade-in">
-                <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">🎯 Escolha sua Actividade</h2>
-                
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="activities-container">
-                    <!-- As atividades serão carregadas dinamicamente aqui -->
-                    <div class="text-center py-8">
-                        <div class="animate-spin inline-block w-8 h-8 border-4 border-purple-500 rounded-full border-t-transparent"></div>
-                        <p class="mt-4 text-gray-600">Carregando actividades...</p>
-                    </div>
+                <h3 class="rg-sub"><i class="bi bi-wallet2" style="color:var(--gold)"></i> Método de pagamento</h3>
+                <div class="payment-method-second" data-method="mao">
+                    <div class="pm-ic"><i class="bi bi-cash-coin"></i></div>
+                    <div><b>Dinheiro em espécie</b><small>Pagamento em dinheiro</small></div>
+                </div>
+                <div class="payment-method-second" data-method="transferencia">
+                    <div class="pm-ic"><i class="bi bi-bank"></i></div>
+                    <div><b>Transferência bancária via IBAN</b><small>Pagamento por transferência bancária</small></div>
                 </div>
 
-                <div class="text-center mt-8">
-                    <button id="nextStep1" class="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-8 py-3 rounded-full font-semibold text-lg hover:shadow-lg transition-all duration-300 disabled:opacity-50" disabled>
-                        Continuar ➡️
-                    </button>
+                <div id="maoDetailsSecond" class="rg-sub hidden">
+                    <label class="lb" for="valorEntradaSecond">Valor da segunda prestação</label>
+                    <input type="number" id="valorEntradaSecond" readonly>
+                </div>
+                <div id="transferenciaDetailsSecond" class="rg-sub hidden">
+                    <div class="rg-iban">
+                        <p>Transfira para:</p>
+                        <p class="iban">IBAN: AO06 0006 0000 0141 2891 3063 9</p>
+                        <p>Igreja Evangélica do Lubango</p>
+                    </div>
+                    <div class="rg-sub">
+                        <label class="lb" for="comprovativoSecond">Comprovativo (PNG, JPG ou PDF, máx. 2 MB)</label>
+                        <input type="file" id="comprovativoSecond" accept="image/png,image/jpeg,application/pdf">
+                    </div>
+                    <div class="rg-sub">
+                        <label class="lb" for="valorTransferenciaSecond">Valor da transferência</label>
+                        <input type="number" id="valorTransferenciaSecond" readonly>
+                    </div>
+                </div>
+                <div class="rg-solo" style="text-align:left">
+                    <button id="paySecondBtn" type="button" class="rg-btn ok" disabled>Pagar segunda prestação <i class="bi bi-arrow-right"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progresso -->
+        <ol class="rg-stepper rg-card" aria-label="Progresso da inscrição">
+            <li><span class="step-indicator active">1</span><em>Actividade</em></li>
+            <li><span class="step-indicator">2</span><em>Dados</em></li>
+            <li><span class="step-indicator">3</span><em>Pagamento</em></li>
+            <li><span class="step-indicator">4</span><em>Confirmação</em></li>
+        </ol>
+
+        <div class="rg-card">
+
+            <!-- Passo 1 -->
+            <div id="step1" class="rg-body fade-in">
+                <div class="rg-titulo">
+                    <h2>Escolha a sua actividade</h2>
+                    <p>Seleccione uma das actividades abertas para inscrição.</p>
+                </div>
+                <div class="activities" id="activities-container">
+                    <div class="rg-load"><span class="rg-spin"></span><p>A carregar actividades…</p></div>
+                </div>
+                <div class="rg-nav" style="justify-content:flex-end">
+                    <button id="nextStep1" type="button" class="rg-btn pri" disabled>Continuar <i class="bi bi-arrow-right"></i></button>
                 </div>
             </div>
 
-            <!-- Step 2: Dados Pessoais -->
-            <div id="step2" class="p-8 hidden">
-                <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">👤 Seus Dados</h2>
-                {% csrf_token %}
-                <div class="grid md:grid-cols-2 gap-6">
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Departamento *</label>
-                        <select id="departamento" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors">
-                            <option value="">Selecione um departamento</option>
+            <!-- Passo 2 -->
+            <div id="step2" class="rg-body hidden">
+                <div class="rg-titulo">
+                    <h2>Os seus dados</h2>
+                    <p>Os campos com <span style="color:var(--wine)">*</span> são obrigatórios.</p>
+                </div>
+                <div class="rg-grid">
+                    <div class="rg-sec">Participante</div>
+                    <div class="fld">
+                        <label for="departamento">Departamento <span>*</span></label>
+                        <select id="departamento">
+                            <option value="">Seleccione um departamento</option>
                             {% for departamento in departamentos %}
                             <option value="{{ departamento.slug }}">{{ departamento.name }}</option>
                             {% endfor %}
                         </select>
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Nome Completo *</label>
-                        <input type="text" id="fullName" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors" placeholder="Digite seu nome completo">
+                    <div class="fld">
+                        <label for="fullName">Nome completo <span>*</span></label>
+                        <input type="text" id="fullName" placeholder="O seu nome completo" autocomplete="name">
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Email *</label>
-                        <input type="email" id="email" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors" placeholder="seu@email.com">
+                    <div class="fld">
+                        <label for="email">E-mail <span>*</span></label>
+                        <input type="email" id="email" placeholder="seu@email.com" autocomplete="email">
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Telefone *</label>
-                        <input type="tel" id="phone" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors" placeholder="+244 xxx xxx xxx">
+                    <div class="fld">
+                        <label for="phone">Telefone <span>*</span></label>
+                        <input type="tel" id="phone" placeholder="+244 xxx xxx xxx" autocomplete="tel">
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Data de Nascimento *</label>
-                        <input type="date" id="birthDate" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors">
+                    <div class="fld">
+                        <label for="birthDate">Data de nascimento <span>*</span></label>
+                        <input type="date" id="birthDate" autocomplete="bday">
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Nome do Contacto de Emergência 1</label>
-                        <input type="text" id="emergenciaNome1" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors" placeholder="Nome do contacto 1">
+
+                    <div class="rg-sec">Contactos de emergência</div>
+                    <div class="fld">
+                        <label for="emergenciaNome1">Nome do contacto 1</label>
+                        <input type="text" id="emergenciaNome1" placeholder="Nome do contacto 1">
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Telefone do Contacto de Emergência 1</label>
-                        <input type="tel" id="emergenciaTelefone1" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors" placeholder="+244 xxx xxx xxx">
+                    <div class="fld">
+                        <label for="emergenciaTelefone1">Telefone do contacto 1</label>
+                        <input type="tel" id="emergenciaTelefone1" placeholder="+244 xxx xxx xxx">
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Nome do Contacto de Emergência 2</label>
-                        <input type="text" id="emergenciaNome2" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors" placeholder="Nome do contacto 2">
+                    <div class="fld">
+                        <label for="emergenciaNome2">Nome do contacto 2</label>
+                        <input type="text" id="emergenciaNome2" placeholder="Nome do contacto 2">
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Telefone do Contacto de Emergência 2</label>
-                        <input type="tel" id="emergenciaTelefone2" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors" placeholder="+244 xxx xxx xxx">
+                    <div class="fld">
+                        <label for="emergenciaTelefone2">Telefone do contacto 2</label>
+                        <input type="tel" id="emergenciaTelefone2" placeholder="+244 xxx xxx xxx">
                     </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">Necessidades Especiais ou Observações</label>
-                        <textarea id="observations" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors" rows="3" placeholder="Alergias, restrições alimentares, necessidades especiais..."></textarea>
+
+                    <div class="rg-sec">Informação adicional</div>
+                    <div class="fld rg-full">
+                        <label for="observations">Necessidades especiais ou observações</label>
+                        <textarea id="observations" rows="3" placeholder="Alergias, restrições alimentares, necessidades especiais…"></textarea>
                     </div>
                 </div>
-
-                <div class="flex justify-between mt-8">
-                    <button id="backStep2" class="bg-gray-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-gray-600 transition-colors">
-                        ⬅️ Voltar
-                    </button>
-                    <button id="nextStep2" class="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-8 py-3 rounded-full font-semibold text-lg hover:shadow-lg transition-all duration-300 disabled:opacity-50" disabled>
-                        Continuar ➡️
-                    </button>
+                <div class="rg-nav">
+                    <button id="backStep2" type="button" class="rg-btn sec"><i class="bi bi-arrow-left"></i> Voltar</button>
+                    <button id="nextStep2" type="button" class="rg-btn pri" disabled>Continuar <i class="bi bi-arrow-right"></i></button>
                 </div>
             </div>
 
-            <!-- Step 3: Resumo e Pagamento -->
-            <div id="step3" class="p-8 hidden">
-                <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">💳 Resumo e Pagamento</h2>
-                
-                <div class="grid md:grid-cols-2 gap-8">
-                    <!-- Resumo da Inscrição -->
-                    <div class="bg-gray-50 rounded-xl p-6">
-                        <h3 class="text-xl font-semibold mb-4">📋 Resumo da Inscrição</h3>
-                        <div id="summaryContent" class="space-y-3">
-                            <!-- Conteúdo será preenchido dinamicamente -->
-                        </div>
-                        <hr class="my-4">
-                        <div class="flex justify-between items-center text-xl font-bold">
-                            <span>Total:</span>
-                            <span id="totalAmount" class="text-green-600">Kz 0</span>
-                        </div>
+            <!-- Passo 3 -->
+            <div id="step3" class="rg-body hidden">
+                <div class="rg-titulo">
+                    <h2>Resumo e pagamento</h2>
+                    <p>Confirme os dados e escolha como pretende pagar.</p>
+                </div>
+                <div class="rg-pay">
+                    <div class="rg-resumo">
+                        <h3><i class="bi bi-card-checklist"></i> Resumo da inscrição</h3>
+                        <div id="summaryContent"></div>
+                        <div class="rs-total"><span>Total</span><strong id="totalAmount">Kz 0</strong></div>
                     </div>
-                    
-                    <!-- Método de Pagamento -->
-                    <div>
-                        <h3 class="text-xl font-semibold mb-4">💰 Método de Pagamento</h3>
-                        <div class="space-y-3">
-                            <label class="block text-sm font-semibold text-gray-700 mb-2">Número de Prestações *</label>
-                            <select id="installments" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors">
-                                <option value="1">1 Prestação (Pagamento Integral)</option>
-                                <option value="2">2 Prestações (50% agora, 50% depois)</option>
-                            </select>
-                            <div class="payment-method border-2 border-gray-200 rounded-lg p-4 flex items-center" data-method="mao">
-                                <div class="text-2xl mr-3">💵</div>
-                                <div>
-                                    <div class="font-semibold">Dinheiro em Espécie</div>
-                                    <div class="text-sm text-gray-600">Pagamento em dinheiro</div>
-                                </div>
-                            </div>
-                            <div class="payment-method border-2 border-gray-200 rounded-lg p-4 flex items-center" data-method="transferencia">
-                                <div class="text-2xl mr-3">🏦</div>
-                                <div>
-                                    <div class="font-semibold">Transferência Bancária via IBAN</div>
-                                    <div class="text-sm text-gray-600">Pagamento por transferência bancária</div>
-                                </div>
-                            </div>
+
+                    <div class="rg-metodo">
+                        <h3><i class="bi bi-wallet2"></i> Método de pagamento</h3>
+                        <label class="lb" for="installments">Número de prestações <span style="color:var(--wine)">*</span></label>
+                        <select id="installments">
+                            <option value="1">1 prestação (pagamento integral)</option>
+                            <option value="2">2 prestações (50% agora, 50% depois)</option>
+                        </select>
+
+                        <div class="payment-method" data-method="mao">
+                            <div class="pm-ic"><i class="bi bi-cash-coin"></i></div>
+                            <div><b>Dinheiro em espécie</b><small>Pagamento em dinheiro</small></div>
+                        </div>
+                        <div class="payment-method" data-method="transferencia">
+                            <div class="pm-ic"><i class="bi bi-bank"></i></div>
+                            <div><b>Transferência bancária via IBAN</b><small>Pagamento por transferência bancária</small></div>
                         </div>
 
-                        <!-- Detalhes para Valor em Mão -->
-                        <div id="maoDetails" class="mt-6 hidden">
-                            <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Valor da Entrada *</label>
-                                <input type="number" id="valorEntrada" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors" placeholder="Digite o valor pago em mão (Kz)">
-                                <div id="valorEntradaError" class="error-message"></div>
-                            </div>
+                        <div id="maoDetails" class="rg-sub hidden">
+                            <label class="lb" for="valorEntrada">Valor da entrada <span style="color:var(--wine)">*</span></label>
+                            <input type="number" id="valorEntrada" placeholder="Valor pago em mão (Kz)">
+                            <div id="valorEntradaError" class="error-message"></div>
                         </div>
 
-                        <!-- Dentro do div de transferenciaDetails -->
-                        <div id="transferenciaDetails" class="mt-6 hidden">
-                            <p class="text-gray-600 mb-2">Transfira para:</p>
-                            <p class="font-semibold">IBAN: AO06 0006 0000 0141 2891 3063 9</p>
-                            <p class="font-semibold mb-4">Igreja Evangélica do Lubango</p>
-                            <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Upload do Comprovativo *</label>
-                                <input type="file" id="comprovativo" accept="image/png,image/jpeg,application/pdf" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors">
+                        <div id="transferenciaDetails" class="rg-sub hidden">
+                            <div class="rg-iban">
+                                <p>Transfira para:</p>
+                                <p class="iban">IBAN: AO06 0006 0000 0141 2891 3063 9</p>
+                                <p>Igreja Evangélica do Lubango</p>
+                            </div>
+                            <div class="rg-sub">
+                                <label class="lb" for="comprovativo">Comprovativo (PNG, JPG ou PDF, máx. 2 MB) <span style="color:var(--wine)">*</span></label>
+                                <input type="file" id="comprovativo" accept="image/png,image/jpeg,application/pdf">
                                 <div id="comprovativoError" class="error-message"></div>
                             </div>
-                            <div class="mt-4">
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Valor da Transferência *</label>
-                                <input type="number" id="valorTransferencia" class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none transition-colors" placeholder="Digite o valor transferido (Kz)">
+                            <div class="rg-sub">
+                                <label class="lb" for="valorTransferencia">Valor da transferência <span style="color:var(--wine)">*</span></label>
+                                <input type="number" id="valorTransferencia" placeholder="Valor transferido (Kz)">
                                 <div id="valorTransferenciaError" class="error-message"></div>
                             </div>
                         </div>
                     </div>
                 </div>
-
-                <div class="flex justify-between mt-8">
-                    <button id="backStep3" class="bg-gray-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-gray-600 transition-colors">
-                        ⬅️ Voltar
-                    </button>
-                    <button id="nextStep3" class="bg-gradient-to-r from-green-500 to-blue-500 text-white px-8 py-3 rounded-full font-semibold text-lg hover:shadow-lg transition-all duration-300 disabled:opacity-50 pulse-animation" disabled>
-                        Finalizar Inscrição ➡️
-                    </button>
+                <div class="rg-nav">
+                    <button id="backStep3" type="button" class="rg-btn sec"><i class="bi bi-arrow-left"></i> Voltar</button>
+                    <button id="nextStep3" type="button" class="rg-btn ok" disabled>Finalizar inscrição <i class="bi bi-check2-circle"></i></button>
                 </div>
             </div>
 
-            <!-- Step 4: Confirmação -->
-            <div id="step4" class="p-8 hidden text-center">
-                <div class="text-8xl mb-6">🎉</div>
-                <h2 class="text-4xl font-bold text-green-600 mb-4">Inscrição Confirmada!</h2>
-                <p class="text-xl text-gray-600 mb-6">Parabéns! Sua inscrição foi registrada com sucesso.</p>
-                
-                <div class="bg-green-50 border-2 border-green-200 rounded-xl p-6 max-w-md mx-auto mb-8">
-                    <h3 class="text-lg font-semibold text-green-800 mb-2">📧 Próximos Passos</h3>
-                    <p class="text-green-700">Fique atento nos meios de comunicação digitais da I.E.L para se manter informado.</p>
-                    <div id="confirmacaoPagamento"></div>
-                </div>
-                
-                <div class="space-y-4">
-                    <button id="downloadReceipt" class="bg-blue-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-blue-600 transition-colors">
-                        📄 Baixar o comprovativo
-                    </button>
-                    <br>
-                    <button id="newRegistration" class="bg-purple-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-purple-600 transition-colors">
-                        ➕ Nova Inscrição
-                    </button>
+            <!-- Passo 4 -->
+            <div id="step4" class="rg-body hidden">
+                <div class="rg-ok">
+                    <div class="tick"><i class="bi bi-check-lg"></i></div>
+                    <h2>Inscrição confirmada!</h2>
+                    <p>A sua inscrição foi registada com sucesso.</p>
+                    <div class="rg-conf">
+                        <h3><i class="bi bi-info-circle"></i> Próximos passos</h3>
+                        <p>Fique atento aos meios de comunicação digitais da I.E.L. para se manter informado.</p>
+                        <div id="confirmacaoPagamento"></div>
+                    </div>
+                    <div class="rg-acoes">
+                        <button id="downloadReceipt" type="button" class="rg-btn pri"><i class="bi bi-file-earmark-arrow-down"></i> Baixar o comprovativo</button>
+                        <button id="newRegistration" type="button" class="rg-btn sec"><i class="bi bi-plus-lg"></i> Nova inscrição</button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
-    <!-- Footer -->
-    <footer class="footer-bottom">
-        <div class="container">
-            <p class="mb-0">
-                Copyright © <script>document.write(new Date().getFullYear());</script> |
-                Todos os Direitos Reservados - IEL | Created by
-                <a id="afonso" href="https://api.whatsapp.com/send?phone=245934038572" target="_blank"
-                   style="color: rgb(185, 71, 71); text-decoration: none;">
-                   <i class="bi bi-heart-fill"></i> Afonso Miqueias
-                </a>
-            </p>
-        </div>
+    <footer class="rg-foot">
+        Copyright © <script>document.write(new Date().getFullYear());</script> · Todos os direitos reservados — IEL · Desenvolvido por
+        <a id="afonso" href="https://api.whatsapp.com/send?phone=245934038572" target="_blank" rel="noopener"><i class="bi bi-heart-fill"></i> Afonso Miqueias</a>
     </footer>
 
     <script>
@@ -344,17 +454,17 @@
                     const container = document.getElementById('activities-container');
                     container.innerHTML = '';
                     
-                    data.forEach(atividade => {
+                    data.filter(a => a.disponivel !== false).forEach(atividade => {
                         const card = document.createElement('div');
-                        card.className = 'activity-card border-2 border-gray-200 rounded-xl p-6 text-center card-hover';
+                        card.className = 'activity-card';
                         card.dataset.activity = atividade.slug;
                         card.dataset.price = atividade.preco;
                         
                         card.innerHTML = `
-                            <div class="text-6xl mb-4">${atividade.icone || '🎯'}</div>
-                            <h3 class="text-xl font-semibold mb-2">${atividade.nome}</h3>
-                            <p class="text-gray-600 mb-4">${atividade.descricao}</p>
-                            <div class="text-2xl font-bold text-green-600">${formatCurrency(atividade.preco)}</div>                        
+                            <div class="ac-icon">${atividade.emoji || atividade.icone || '🎯'}</div>
+                            <h3 class="ac-title">${atividade.nome}</h3>
+                            <p class="ac-desc">${atividade.descricao}</p>
+                            <div class="ac-price">${formatCurrency(atividade.preco)}</div>
                         `;
                         
                         card.addEventListener('click', function() {
@@ -371,9 +481,9 @@
                     console.error('Erro ao carregar atividades:', error);
                     const container = document.getElementById('activities-container');
                     container.innerHTML = `
-                        <div class="md:col-span-3 text-center py-8">
-                            <p class="text-red-500">Erro ao carregar atividades. Por favor, recarregue a página.</p>
-                            <button onclick="loadActivities()" class="mt-4 bg-blue-500 text-white px-4 py-2 rounded-md">
+                        <div class="rg-erro">
+                            <p>Não foi possível carregar as actividades. Verifique a ligação e tente de novo.</p>
+                            <button onclick="loadActivities()" class="rg-btn pri" type="button">
                                 Tentar novamente
                             </button>
                         </div>
@@ -384,10 +494,9 @@
         function checkCsrfToken() {
             const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
             if (!csrftoken || csrftoken.length < 32) {
-                console.warn('Token CSRF inválido ou ausente:', csrftoken);
-                alert('Erro: Token CSRF inválido ou ausente. Certifique-se de que o formulário está sendo servido pelo Django e que {% csrf_token %} está presente.');
+                console.warn('Token CSRF inválido ou ausente.');
             } else {
-                console.log('Token CSRF encontrado:', csrftoken, 'Comprimento:', csrftoken.length);
+                console.log('Token CSRF encontrado.');
             }
         }
 
@@ -445,10 +554,6 @@
             document.getElementById('nextStep2').addEventListener('click', () => {
                 console.log('Clicado em Continuar (Step 2) -> Indo para Step 3');
                 goToStep(3);
-            });
-            document.getElementById('nextStep3').addEventListener('click', () => {
-                console.log('Clicado em Finalizar Inscrição (Step 3) -> Processando pagamento');
-                processPayment();
             });
             
             document.getElementById('backStep2').addEventListener('click', () => {
@@ -653,40 +758,43 @@
             const emergenciaNome2 = document.getElementById('emergenciaNome2').value || 'Não informado';
             const emergenciaTelefone2 = document.getElementById('emergenciaTelefone2').value || 'Não informado';
             
+            const cardSel = document.querySelector('.activity-card.selected .ac-title');
+            const activityLabel = cardSel ? cardSel.textContent : selectedActivity;
+            const contacto = (n, t) => (n === 'Não informado' && t === 'Não informado') ? 'Não informado' : `${n} - ${t}`;
             const summaryHTML = `
-                <div class="flex justify-between">
+                <div class="rs-row">
                     <span>Atividade:</span>
-                    <span class="font-semibold">${selectedActivity}</span>
+                    <span class="font-semibold">${activityLabel}</span>
                 </div>
-                <div class="flex justify-between">
+                <div class="rs-row">
                     <span>Departamento:</span>
                     <span class="font-semibold">${departamento}</span>
                 </div>
-                <div class="flex justify-between">
+                <div class="rs-row">
                     <span>Participante:</span>
                     <span class="font-semibold">${fullName}</span>
                 </div>
-                <div class="flex justify-between">
+                <div class="rs-row">
                     <span>Email:</span>
                     <span class="font-semibold">${email}</span>
                 </div>
-                <div class="flex justify-between">
+                <div class="rs-row">
                     <span>Contacto do Participante:</span>
                     <span class="font-semibold">${phone}</span>
                 </div>
-                <div class="flex justify-between">
+                <div class="rs-row">
                     <span>Contacto de Emergência 1:</span>
-                    <span class="font-semibold">${emergenciaNome1} - ${emergenciaTelefone1}</span>
+                    <span class="font-semibold">${contacto(emergenciaNome1, emergenciaTelefone1)}</span>
                 </div>
-                <div class="flex justify-between">
+                <div class="rs-row">
                     <span>Contacto de Emergência 2:</span>
-                    <span class="font-semibold">${emergenciaNome2} - ${emergenciaTelefone2}</span>
+                    <span class="font-semibold">${contacto(emergenciaNome2, emergenciaTelefone2)}</span>
                 </div>
-                <div class="flex justify-between">
+                <div class="rs-row">
                     <span>Preço:</span>
                     <span class="font-semibold">${formatCurrency(selectedPrice)}</span>
                 </div>
-                <div class="flex justify-between">
+                <div class="rs-row">
                     <span>Prestações:</span>
                     <span class="font-semibold">${selectedInstallments} ${selectedInstallments > 1 ? 'prestações' : 'prestação'}</span>
                 </div>
@@ -758,7 +866,7 @@
             collectFormData();
             console.log('Dados do formulário:', formData);
             const button = document.getElementById('nextStep3');
-            button.innerHTML = '⏳ Processando...';
+            button.innerHTML = '<span class="rg-spin" style="width:1rem;height:1rem;border-width:2px"></span> A processar…';
             button.disabled = true;
 
             // Garantir que valores numéricos sejam formatados corretamente
@@ -783,14 +891,13 @@
                 } else {
                     console.warn('Nenhum comprovativo selecionado');
                     alert('Por favor, selecione um comprovativo para transferência.');
-                    button.innerHTML = 'Finalizar Inscrição ➡️';
+                    button.innerHTML = 'Finalizar inscrição <i class="bi bi-check2-circle"></i>';
                     button.disabled = false;
                     return;
                 }
             }
 
-            console.log('CSRF Token:', getCookie('csrftoken'));
-            console.log('FormData enviado:');
+                        console.log('FormData enviado:');
             for (var pair of formDataObj.entries()) {
                 console.log(`${pair[0]}: ${pair[1]}`);
             }
@@ -826,7 +933,7 @@
             .catch(error => {
                 console.error('Erro ao processar pagamento:', error.message);
                 alert(`Erro: ${error.message}`);
-                button.innerHTML = 'Finalizar Inscrição ➡️';
+                button.innerHTML = 'Finalizar inscrição <i class="bi bi-check2-circle"></i>';
                 button.disabled = false;
             });
         }
@@ -842,6 +949,8 @@
         function collectFormData() {
             formData = {
                 activity: selectedActivity,
+                activityName: (document.querySelector('.activity-card.selected .ac-title') || {}).textContent || '',
+                departamentoNome: document.getElementById('departamento').selectedOptions[0]?.text || '',
                 departamento: document.getElementById('departamento').value,
                 fullName: document.getElementById('fullName').value,
                 email: document.getElementById('email').value,
@@ -935,162 +1044,187 @@
                 alert(`Erro ao gerar comprovativo: ${error.message}`);
             }
         }
-        // Função separada para gerar o PDF
+        // ---------- Comprovativo em PDF ----------
+        const INSTITUICAO = {
+            nome: 'IGREJA EVANGÉLICA DO LUBANGO',
+            uniao: 'União de Igrejas Evangélicas de Angola',
+            endereco: 'Dr. António Agostinho Neto, Lubango, Angola',
+            telefone: '+244 939 207 821',
+            email: 'apoio@igrejaevangelicadolubango.org',
+            site: 'www.igrejaevangelicadolubango.org',
+            iban: 'AO06 0006 0000 0141 2891 3063 9'   // o mesmo IBAN mostrado no formulário
+        };
+        INSTITUICAO.nib = INSTITUICAO.iban.replace(/^AO\d{2}\s*/, '');   // NIB = IBAN sem "AO" e dígitos de controlo
+        const LOGO_IEL  = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAT4AAAEhCAYAAADmuMx+AAAKNGlDQ1BJQ0MgUHJvZmlsZQAAeJydU2dYVNcW3ffe6YU2wwhIGXqTLjCA1KEXKSJNFIaZAYYyjMMMCHZFVDCiqEixIlERA0YjILEiioWgYK8BCSJKDEYRFUu+ke9LfHl57+Vl/bh3ffvsfc7Za+0DQAsMFYlzUBWAbLFMGhXgw46LT2ATuwEFMhDADoDHz5WEzfKPBgAI8uOyc6MCfOBf8PomIIr/NavACDYb/j+o8iVSGQASAQAOAmEuHwApAoCsfJlEER8FAGZKpoKjOAWXxsUnAKAaCp42yad9zpnkXgouyBYLAFDFnSWCbIGCdwDAmjy5UACAhQJAcZ5ImA+AXQcAoyx5tggAe6OozRbycgFwNEVcJuSnA+BsAYAmjY7iAuBmAJBoaV/wlC+4TLhApmiKmyMpkIrS0mVsM745287FhcMOFOZnCWUyqwgeP5MnFbC5OdkSnrgAYLLnz1BTaMsO8uM62bk4OVnZW9t9IdR/XfybUHg7yV5GfvYMYXX9EfurvJxaAM4YALbhj1hKFUDLKgCNu3/EjHYBKBcBNF/5oh+WYl7SZTKJq41Nfn6+tUjIt1YI+jv+Z8LfwBfnWSu2+10etq8wlSfPkrEVuvFzsnLkUnauhMcXsq3+PMT/uPCv7zEtSpgqlArFfCE7RiTMF4nT2NwcsUAkE+WI2SLxfzLxH5b9CZNzDQCMuo/ATLIGlStMwH7uAhyDCljiDoXrv/sWSo4BxcuL1RuanPvPQP59V7RM8ckVpX2u40ZFs/lyad7kmuJZAh4ooAxM0ARdMAQzsAJ7cAY38AI/CIZwiIZ4mAd8SIdskEI+LILlUAylsAG2QDXshDqoh0Y4DC1wHM7AebgMV+EG3IM+GIRnMAqvYQJBECJCRxiIJqKHGCOWiD3CQTwQPyQUiULikWQkDREjcmQRshIpRcqRamQ3Uo98ixxDziAXkR7kDtKPDCO/Iu9QDKWhTFQHNUFtUA7qjYag0ehcNA2djxaiReh6tBKtRQ+izegZ9DJ6A+1Dn6FjGGBUjIXpY1YYB+Ni4VgClopJsSVYCVaB1WKNWBvWiV3D+rAR7C2OgGPg2DgrnBsuEDcbx8fNxy3BrcNV4/bjmnEduGu4ftwo7iOejtfGW+Jd8UH4OHwaPh9fjK/A78UfxZ/D38AP4l8TCAQWwZTgTAgkxBMyCAsJ6wjbCU2E04QewgBhjEgkahItie7EcCKPKCMWE6uIB4mniL3EQeIbEpWkR7In+ZMSSGLSClIF6QDpJKmXNESaIKuQjcmu5HCygFxALiPXkdvIV8iD5AmKKsWU4k6JpmRQllMqKY2Uc5T7lJdUKtWA6kKNpIqoy6iV1EPUC9R+6luaGs2CxqUl0uS09bR9tNO0O7SXdDrdhO5FT6DL6Ovp9fSz9If0N0oMJWulICWB0lKlGqVmpV6l58pkZWNlb+V5yoXKFcpHlK8oj6iQVUxUuCo8lSUqNSrHVG6pjKkyVO1Uw1WzVdepHlC9qPpEjahmouanJlArUtujdlZtgIExDBlcBp+xklHHOMcYZBKYpswgZgazlPkNs5s5qq6mPl09Rn2Beo36CfU+FsYyYQWxslhlrMOsm6x3U3SmeE8RTlk7pXFK75RxjakaXhpCjRKNJo0bGu802Zp+mpmaGzVbNB9o4bQstCK18rV2aJ3TGpnKnOo2lT+1ZOrhqXe1UW0L7Sjthdp7tLu0x3R0dQJ0JDpVOmd1RnRZul66GbqbdU/qDusx9Dz0RHqb9U7pPWWrs73ZWexKdgd7VF9bP1Bfrr9bv1t/wsDUYLbBCoMmgweGFEOOYarhZsN2w1EjPaMwo0VGDUZ3jcnGHON0463GncbjJqYmsSarTVpMnphqmAaZFpo2mN43o5t5ms03qzW7bk4w55hnmm83v2qBWjhapFvUWFyxRC2dLEWW2y17puGnuUwTT6uddsuKZuVtlWfVYNVvzbIOtV5h3WL93MbIJsFmo02nzUdbR9ss2zrbe3ZqdsF2K+za7H61t7Dn29fYX3egO/g7LHVodXgx3XK6cPqO6bcdGY5hjqsd2x0/ODk7SZ0anYadjZyTnbc53+IwORGcdZwLLngXH5elLsdd3ro6ucpcD7v+4mbllul2wO3JDNMZwhl1MwbcDdx57rvd+zzYHskeuzz6PPU9eZ61no+8DL0EXnu9hrzNvTO8D3o/97H1kfoc9RnnunIXc0/7Yr4BviW+3X5qfrP9qv0e+hv4p/k3+I8GOAYsDDgdiA8MCdwYeCtIJ4gfVB80GuwcvDi4I4QWMiukOuRRqEWoNLQtDA0LDtsUdn+m8UzxzJZwCA8K3xT+IMI0Yn7E95GEyIjImsjHUXZRi6I6ZzFmJc06MOt1tE90WfS92Waz5bPbY5RjEmPqY8ZjfWPLY/vibOIWx12O14oXxbcmEBNiEvYmjM3xm7NlzmCiY2Jx4s25pnMXzL04T2te1rwTScpJvKQjyfjk2OQDye954bxa3lhKUMq2lFE+l7+V/0zgJdgsGBa6C8uFQ6nuqeWpT9Lc0zalDad7plekj4i4omrRi4zAjJ0Z45nhmfsyP2XFZjVlk7KTs4+J1cSZ4o4c3ZwFOT0SS0mxpG++6/wt80elIdK9uUju3NxWGVMmkXXJzeSr5P15Hnk1eW/yY/KPLFBdIF7QVWBRsLZgqNC/8OuFuIX8he2L9BctX9S/2Hvx7iXIkpQl7UsNlxYtHVwWsGz/csryzOU/rLBdUb7i1crYlW1FOkXLigZWBaxqKFYqlhbfWu22euca3BrRmu61Dmur1n4sEZRcKrUtrSh9v46/7tJXdl9VfvVpfer67jKnsh0bCBvEG25u9Ny4v1y1vLB8YFPYpubN7M0lm19tSdpysWJ6xc6tlK3yrX2VoZWtVUZVG6reV6dX36jxqWnapr1t7bbx7YLtvTu8djTu1NlZuvPdLtGu27sDdjfXmtRW7CHsydvzuC6mrvNrztf1e7X2lu79sE+8r29/1P6Oeuf6+gPaB8oa0AZ5w/DBxINXv/H9prXRqnF3E6up9BAckh96+m3ytzcPhxxuP8I50vid8XfbjjKOljQjzQXNoy3pLX2t8a09x4KPtbe5tR393vr7fcf1j9ecUD9RdpJysujkp1OFp8ZOS06PnEk7M9Ce1H7vbNzZ6x2RHd3nQs5dOO9//mynd+epC+4Xjl90vXjsEudSy2Wny81djl1Hf3D84Wi3U3fzFecrrVddrrb1zOg52evZe+aa77Xz14OuX74x80bPzdk3b99KvNV3W3D7yZ2sOy/u5t2duLfsPv5+yQOVBxUPtR/W/mj+Y1OfU9+Jft/+rkezHt0b4A88+yn3p/eDRY/pjyuG9Ibqn9g/OT7sP3z16Zyng88kzyZGin9W/Xnbc7Pn3/3i9UvXaNzo4Avpi0+/rnup+XLfq+mv2scixh6+zn49MV7yRvPN/rect53vYt8NTeS/J76v/GD+oe1jyMf7n7I/ffoN94Tz+5lGCeEAABy0SURBVHja7Z15lF1Vlca/V2NCJkIIUyKggAgiwmVsRhlksBGUQdCLdKOI4NQoLdy2QXtpq1dtR3BaDtAsLyjgCDIICChBwnBRSZgxJAECISQhqVRqSL3Xf7zv2sfnq1RRDCbv/n5r1Uql3p3OOft8Z+99zn2nUqvVBADlJorTSp4lpRGDjihOZ0o6XtIekrolDQ5z7FgqpfIinu3FNkK3pFWSbpB0bZ4lS16gIWwk6QhJb5XUKWngJaz3yjpyjZeC2jp2ncY66pTUL+nLeZbkYxCEPSSdLalLUt/LVIeVV7Cewnu1S2qT9ICkX0q6uzTCJ2mapKMkHdKiZRyQdJukJS/wvImSDpB0Ev5AS/BzSfkYzttW0oktXjePSJpbJuFrkzQkaYWkNS1YvtWSVkqqjuHcqqQe9KJl6H+Fz1ufaNX+v1bhq7mTV1uwfFU3aHWMoVcVvWgZxhoiDr3M4fi6wJqGcpZC+CrBTysy1rK1cp0AlNrW20pQaMQLXir7wTloIeELBRAAGDhLI3y48ACA8CF+jPZ4bmLihxwfACB+eHyM9ICnSDnX63V8vLALeDSIOx4fACB+CB8zuwCIHsIHAIDw4SkCXg0gfADAII/wAQCwgBmAEBnw+AAAED4AgJdL+HDnAQCPDwAA4RNT/ADArC4AqGW+wIGvpQIAQPgAABA+sXAVsANA+ABA5PgQPgAAFjADAODxAbDnBqEuwicS2wCA8AEAIHwAAC+V8JH/AAA8PgAAhA8AAOEDEDP0gPABACB8AAC8sgYAgMcHAIDwAQAgfAAACB8AAMIHAIDwAYjv4xN7SCN8AACs4+M1J4ByCx+dGwDI8QEAIHwAKu3ERo3JDYSPBgXsAFpK+DAMaGW6qAIo6ED08BIkPSbpOkkDkroltUuqDhPm1cYQBtZeoZn2SpN9Yjsk9Ul6EJOGRuFTi+d2EPa1c1eeJR+iGppSpQrI8bEWrzUZogoA4UP0RP4LAOGD1qY9ilMGCUD4QGVb54bwAcIHLPIFQPigpcmzBOETS7cQPsDbA0D4AOEDQPgAABC+FvSCanh8AAgfAADChycDAAif1rlp+jKFrAAsZ3kBwoc4AAAeHwAAwgcAgPCpDEtSCP8BED4AAIQPAADhA7HeEQDhAwBA+PCEAADhAwB4pYUPrwbYbwNU1lfWAAAIdUV+DwAQPgAAhA9Ejg8A4QMAQPgAQOS0ET4AQPRYzgIAgMcHAIDwAQAgfAAACB8AAMIHAIDwAQD8jfDxyhKAeJ0Pj09sMQkACB8AAG9u8DoO4Rx1A3h8AAAIH7lBAED4AADYZU3kaACAyQ1gcACR1kH4mNV9+YUvilPED8jxAV4f8A3MrZ7jwysChK/czkFpQ13Ej1EfyjkgVMnxtV5nXuOGHYsxVEtiB4N5llQFzRgoyaBXLZvwVd24tRYdyXokLR7Duc/63DKwCn1bqx20OkN2EEpDh6Txkjb1761Yvu0kHR7F6QJJnaMIXWo2hBk+twzMjOJ0F//ehdb91Q56JO1ZgrJOkjS5bMK3kaQdWzSJO15SLOldFrO2F5DrqpQosX2YpINGWeZaifJvgyUZCDaVNL1swrdc0nxJm6i1E9QdgrXRSRX8Hd0lKedjku4vm/A9Kukz9vrGlS3WBygx7XYK7vZPaajUaqxiAACxOBMAAOEDAED4AAAQPgAAhA8AAOEDAED4AAAQPgAAhA8AAOEDAED4AAAQPgAAhA8AAOEDAISPKgAAhA8AQK3/DczQQkRx2i1pgv+7Is8SvlEbAI+v9bVP0vslHaD6ZksAgPC1PPtLOkrSwjxLVlIdABr9nhtRnLZL2tDi+HyeJQMNn09TfVu6iqQFjZ0sitM2SdNU38BIqm9L2JdnyZKG48ZJmhgcV+yK1i9peXjfKE47Vd8Oc8jPNNjkWhs6xOsdISTcwMdWgo1XqpL6fO9uP/OyPEuqTco+WdLKsDx+vmmSeiWtyrNkqOG8KZK68ix5NvhbxZ7ZZN97RZP7bebrrpH0aJPrFtuEViQdq/p+wD+QtEj1vWEHff1JrreVTepjvKQpkla7XI3PMNP1tTrPksdGqNsJvt8KSb15ltRGsLHuYHP73jxLlo8ipJ8iaXOf83SeJStGOH5DpwBWu01rDZ9Pcv0MNLTpRJelV9Lzqu9Gt1GwR3PFdbJ4LffulLSx6763ic1OkTTUcN92t3m7bWJVkzbf0mV6Ls+Sp0Yo/3TVt5BcI+mpPEt6RI6vKTMkvc0VdZWkhYEh7CnpUEnb+9g/RXF6naQ5QcN2SzpR0g42zk5Jy6M4vUfSHXmWLPRx29hL2dYCWJz7F0mXqr71XSEQW0s6TtJzkq6R9GTQsBtLOkL13eJmR3H62xE8nl0lvd110GHh7ZM019d+o4+5OYrT2XmW9Acd7t2qb8d5o6TfBtfc08LzpJ/96YZ77iXpsChOfyfpWgv3ON/nYElzJF3vTlaUaR9Jb3LZ+1y2GyU9FOTvpks61W3W6/r+gKRnJF3uOjzI17pG0i0NnaJL0s6S3uxnuEnSSn+2haT9HDrPkLQsitPbJN2cZ8m8Jh2s4uscIimX9GOLTTMm2Ma2dT10+Pr3+zkeb+ygrpPIZdneZX0gitNZku5ZiwAe7HLc6zrpbxikd/cx8yV9PyjLrt53+B7X3Ra26+nec7db0sooTnNJsyXND/OqHmD3kXSgpMeiOL0hz5Ing+faStLhksZHcXplMKhM8H2muj1mBTncHV2WyCI8P4rT2yXNbmwTC96ePn4bD4Jz3YZ/Hs0gUxrhsyHsIOkjkpZJukvSQhvCByR9UtIGFsWqO3si6RNRnP7AgtMt6X3uUAP20jp9z8ujOP2gR7gdJZ1uA+v3sZNsoDcVwueRbydJ/ybpEUl/DIXPz/sZC8St7ri/HSEkPNu/r/JzrZb0G0k/k/QGSf/l5/+QvSdJ2sNlfd4du6izrSSd4rIMSbqvifDt53u+U9LR7kxdFpWPS/qJxVRRnE51eU6zVzFkD/SdkhZIOjuK019aPGdI+nd3kh4f1ybpYUk3S3rK9zvV+yjfor/feH1fSedaFP7gzjxT0lckneD7V/0sp0q6w22YN1xrJ0lnWizmS/pd0IaNTJb0HgtDzW3fZju5T9LXozj9YeGdRXG6idv/TJd1wHbR7vb5sn+a8c++19WSfhEKn8u0v9v1tkL4/Cx7u14usT1t6X6xhW2gx55Zl6/7BUl3BtfeUdJHJb3FA1Gv67jgNZL+RdLrJW0exekX7b1NcNtv43vM8vFH+Hn+yW3S7754mqQbojg9N8+SBwNP8+P+bKpFT5LeZUfmgihOv9XoTZY9x9dlAZpgA5Ok99o4Jki6UNJbPWJn7jyftYEVxrShG+aL7njnSloi6RhJJ1tgq5JeZYE9yZ7JoZLO0N9uclxxh5johm589tdZ9OTRdZ8Ryj7Z/17vjnygn+vTkhb7OYtrTbMhbe782aYW3tkNonZQINIHOLxSwz6mcqf5UBSnmzoc7HBdd0taZYM9V/VJil5Jn3LHOUHSDe58X5S0WzCAbSjpcUn/adE50gKRO5SaOMLG4V0+pvBgJnqAO0HSUkmfc/uc6wFnb0kXRnG6XYO3d4Q9jMKbOcRhtIbZ17Woo2slnezr3+2B58OSjrSdFOJViN5PJMXu1Fc57D0jitOTXH8aZnPwcWspf4dtq/G8zuC8LttOj6TP20t8j4X7WA9ijXZ5uH/f1ANDYx+sBI7CgcFnU93X2oLB9XSL3j2OPA6R9B+Ogo6WdHoUp1MdQr/Xx0xyH/1X19eN7nNnSHrzMPVVWuFbYw9olaTVNr5j3BiZpDTPkuvzLLnOntEnPFLOD669xiHrlXmW3JhnyVcsNN3uHON8j0EL3/15ltwj6Q5JeRM3fNBCsNqjXdHhtnc4KHeaHkl722sajkLMn3RYdY+kO/MsmWsPY5ak6yx6e/vYzQJhvykI1wsPcpqkB3z/tzTpBGGe9BQb5XTXcY9zRVVf5zh3pm9K+lKeJTflWXKVpI9JOk/SZfYgivxpr6RnJT3oOrgrz5LZHs3bg3s3W95SeFurg58w1XGh2/tnkr5u7/Jqe9WTGyKIQ32teS7XcfZ6NMx9V3vwuzXPkivzLPmqBf9GpxtOlLRRFKdbSzre9vdFSR/z8RdLOsfPs63rtFm7F17NcLnfwSDH29gPqsFzrnFbLXVq52FJj9p+B8M2tuDvbWG73efvG8Xpjg3XL8LzDSR9MIrTHXz9JX6elR5UjnT9zpF0Zp4ll+VZcoek/7FdfMmR0ip7kqfbZjNJSZ4ll+ZZcok91p/6mOMDh4EcX0PDtHlE3cxCkeVZ8lQUp7tYwNokPeHPhoIRetA5iP2jOC3Cyc1t8H/x5+1u+K0kfSWK08X2Hu+K4vSbRW4tMLpakFQOva39HZJ/yl7BLpIOd96kWWfvD3I/Rdi0KIrTn0r6Q54lc6I4vcaGdkwUp7+xp/UaSQ+F3mgUpzOcI5ov6asWx6Psdf6qidfxkI3tBNfBeP/bH+RXp9qjvCzPkoEoTvd0OFT1+ZXACxn0QLCjQ+lTJA047/ozX7e6ljauBT+D7oAz/O8dkq4qcreeWPmx84ybBeIre2k7W3ivkvQO18tOHliaUQ3CaPkeeRSnl7vu97RXOMPpkBWSvhMm8/MseTCK06stDDsOs4yn2vDv3030+afW5NnCY4ZcR5tIel8Up/ta3Da213pHcPxBHpD/aO/5bHtrxwb2U3h7g/7bGzywfc33WmXxG++66JJ0fZ4ld9lTO9re23KnB1b7ehv5Wj2SfpFnyRNBfT0QxeklHpT2cN0+gsf3/w1SNH6HO2IxAVB4YkdKOt8jzg8l/a9Hk/EWqX6796dL+rYN42B7Uz93fqro9OMsYIVo7Bk+nzvcUJC/Cp99d0kzJf3eYvGYjeFou/nDdXb5uGIJyJskvTboOH9y2LuP8zAHulw/s2dXJJvf6c79uD2V611vuzgvFYZT/ZJ+be94C4/Uu9pY+zyyb+Q675G0xAYeO+f3beeIilCv8CSrDov2dFkOt/hPCOptOI+vUSDGBTPeK4eZnFhmT2dpkEQ/2WL4sEPy3zvM3nWYcKrS8NM44BYi3OH66Q4GimYeXa+PaR/BnteMIH6FzdWCeqsEg0Mx6OzlKCjydZ91mxUc6sFqnoX/ZtfHQYFz0F7Mtttju9apivNsm6v8vB2BLQ8GEcj7nNe8UNLFkr7lfjTg51w6jJfb5rJsYLsk1G2Sh+mzh/a8k637+bNvu+HPdeM2hi8Fk4Ic3AJJFzukLcRgIydbj3d4eJCk8/Isaexw0wKhLGYdX2fjKmZ9Tw1mm3cPckhqktCXRezdHrXfLemXgaEs8ATLBhbvE22I1+RZ8lyQKzzCHW4Ll2Fn1+32Nv5QVDotGp+XdIW9yCN9jwF3tsdcxl0k7eUBInVdf9YDTyUQpC63030W0v0dan8zz5Ln3UnbRyl87b7+vGCmevuGya8d3Nm+73C0yFsWaYDtfP/XBBMEB4zgaa5pkhvrtF30Ooe1yHnI1ze51la2s0UNExeNA91AIBzhZz0+r6thCcxM//d513eRC3xK0n+7nMc7lD3K6YFwYkNOZ7wvyO+9yp5W8TwdHpzulXSB6/5oOw1Dbus+26MkbRXFacWplg/a/i4KJoYGXJ5FvtermtTH9r7u47ZHQl1XSOFVtUtqy7OkN4rTP3j278woTpfbu1lqr2KqO/bdeZZUPcKPc2hykUOi8x0STG7oaB1FqGkvYrKkmteDTfXIFtnDmeKQ+lGff6IFrjD+6b5HETLuG8XpU0HI3Cj6fb7vw752R7Cm7wkvxzgi6AC3NIQFOwUGPd0GO97X2NqidmnQwdokjc+z5MkoTi9wOHJow7M9Za/4GEnn2Auc7c43xSK51CFUIXxt7tCL/XzjJY3zuWGIt6vD5ok+Z05DXqvDxy5wyHqApLPsocxzZzzF9f6MO6osRq8N2uEoh4MVi+ebPIg0s7UOSTtFcRp5cDvEHbrm2dSn7U1d6VTGp73MZpbreTenN/rsDS9bi/BtLemtTqls6HLOtejMs5d+joVsL6cj2rxUZsiTBuM9AD6WZ8l82/oGHsC3sWjuFwwYU9yWxdrQrSW9zUtgel0H7ZIG8yyZFcXpjwNh7JI0wemOH/k6J0h6JorTn/iZq8V9ba93+5mv8IzyOW6/+/z3Az1xVHX9zkX4/vazKR4FixnByywAx6o+bX+vj3uDG+6HnhAo8lnTPWLdkmfJ76I4fbW9wzOiOL22mHYPROICi9Bk57Eudyc6zuIzxSP/TTaEGTaC8TbU6wIP4jB32tOcO8mHKfuxzjsu83M87HBhYZ4la6I4vdNCVExC/LpIRkdxuqXDu01tbL8Mrr3InsBhUZzumGfJ/YE3MSWK043zLJkXxek3bORTJE2L4rQtz5K+KE6/7Xo/0EtK5gZ5myUeTO4M6nqCB4fzLEwdfs6veaAoQs13uEMWz/JV11sxoznRz7Lc4VOXPcjXOrzfStKrXSffkzTH7XCir3eV26LNHtizXtd3eBSnF+ZZ8kxDO0x0x3+HJyemuoyD9iivLBaxR3F6qQX0QHvMd7nN9vK/33dOtHcts7p7O2Ww2gPkTRbNWX72j3kGe65tcrJD9juCWfGijs62wO3sdMVzkm70pNpHff69TksUA8pS2+aJbsOa225a0M+usE2cZNvc0KH3vVGcft8z92e53Ms88G7p+vihvXxFcXqx2+ptbsu7XdeR6+NSST8dabF/mYSvasN/xA01GCSdP+3P3u5Ebc2d/ApJXw1WsFcdsrUHRvddh2+7SHpLFKcPezSfY8PZzUI50Z28yIls4Q44R/U3En7h6xUTJbmkL+RZ8qsgTMnt4m/qazXyTLDmbTc/5xp3/gnBccV6wK1tONcFIfimDueW+/5XBvd/na+9u8PB+y1Az/nehQcy2/VyqoWq27O710dx2mPP5xB3+IoHhIskfTd4q2W1J1Y2s0Dt4L8v9uDxiD2bBe7s2wZvHmzmf59x2LNIUqdzqlcEz7BfsEzlHt//e4F3M9PPcH6eJX8K6mG/YAnSLl7AWw1yVY+4HtstIP3uwJmkS/IsWRbk3B6O4vR01ZdvHOG6rbpeL5P0vTxLFgxj00+4ProdCciCspUjmj4n/Cd7oN3O177eOezHg9zmH+1h7WHbqRa2mWfJZVGcbmshetLphh8E9THLA/VMi3yf66CnmBHOs2RhFKefCux3aVCOb9jzf7/budN2e7Wkz+VZcldQX3/2dZ62+L3Rdve0xfgbeZYslVjA/NekbhSnd3nEGQoW7xYzQp+yVzTZny+XtLihEp9z0r9SLOS1h/Nej27PuRFmudNPsLgVbn+PvYoOj7jji7xFsODyQXt8AzbskBsdZrY3+UySfmRhrQWLYKu+x8KgvP1RnKYWm5XhZ/aAzvAzPtpQhw9GcXqWO1cxGFzs1f9LbLzKs2RxFKdf8GfLG/JTtzu3uonresD19nTDK4RzLATjGtYLDlrsVtuzu8gdP5xQWOTn+ZU9yBUNoeKNDpE2CV7dWtKwOPtOe77VPEseaqjn21VfMDuuQfBlb/DDFsaiDYqZzEXNPBGL37kWo+K85/0a1tpyVd9yGNge2H2nzy3qcq7TMd8M6nuRn6UaiP6JLk93MGAW9lqI7ClBnjjkNn82wQPFkOrr7TrCY13Ok32PZ4O/99qTu8Hl73Q7LwlnbhvE73yXf7zv12sbWibxri4AgJjVBQBA+AAAED4AAIQPAADhAwBA+AAAED4AAIQPAADhAwBA+AAAED4AAIQPAADhAwBA+AAA4QMAQPgAABA+AACEDwAA4QMAQPgAANY9Kru+6/OTVN92bhvVdzkbbNjseUzXfZmetzbM32ojPEvbCM9Uabh+cc1qk+Mq61j5X8i5tSZ/C+un8gqV45Uq/4t9/qp/aqOwgco6XG/D1WPR7vdLui/PkhUq0faSr5H0EdU3J+5SfXvD2jCNWRtlw1ZeAaOvjeL3iurb823gstZGcY9KsDVjX8N2j5VRlnldEb6R6qwW1NEkd4TaSyAqtfVQ+CoNNl4IX5/qW0dqhMFhfRS+Ym/lW1XffvLWMgnfdNU3Bp/ZomUcUn1/1KFRGGTY8cepvrdqewnsoKb63rvVMYjF2gYP/YNTMy92oGhTfV/k6S3e/vurvr91qYSvR/Ud31tR+KqSblF9E+/59vzaR+jEhVDOkPQWSQeXwA7+JOkC1TcTH2dP4MUKWOVl9v7GIma1UXh8hd0M2ds/TNJpLd7+K+QN7ssmfItU3w2+o8XKt1rSnyX9PM+SeVGcto/CaxjKs6QaxenWFr8yCN8jki7Ks6Q2yjpan4RvJK+uWTqnJqlqO6iVQPiek7SsbMJXeDm1Fi3jgAVQeZYMuayjFc2BktjBQJ4ltTHUURnoLUEZh5pM5KnVl7NUWjiPVSTuu8Zw7ljPWx/pEgzHxBKUsb1sS9vKUNjRLkF5qc7DDlpPFMriACF8aq0ZSwC9iAkyQPgAED5A+AAQPrVESgjhA8JkKBUIH5TOGBB46oZQFwAA4QO8GgCEDxA+ke6A9V74KjQwAOKOxweM9gAIH+IFwGudrfWOHuIAAHh8AAAIXznd+LLMdjKrS90gfAAAZVnO0sojNqM2AODxEeYAIHwAIJazIHwAAKzjK124SpgLgMcHAIDwgXitDwDhA2avARA+AACEDwBvGHhzAwAAjw/wagAQPgAAhA8AAOEDAED4AAAQPhBvbgAgfACA8AGAWM6E8BHGASB+CB8AAMIHeMUAvKsLALA+ffU8AAChLgAAwie2zgMAhA8AAOEDAK2va/hYxwcAUJblLOTBAACPDwAA4RNvMwCw8gHhA0QeAOEDAED4AI+PugGED+jcAAgfggAACB8AAMIHLzdDVAEgfKxPKhsDVIHYi6JEdCAOIGlyFKebSBqUNC6wh9oo858jicMrIR61UXxW8e8DknryLFlD05dX+AC2l3SWpNWSOoNIYKzCN5pv+3ipxbC2lr/VAnsfkrRA0rWSnqHpET4oL9tJOvsfENbVXuYZ+Mbrt0uqSpotKUf4ED5Q6XO9XSUq7yRsH4MHKBurXsBMNtszIHwAIL6BGeFjKQNg9+s9g5L6MQAAKJsODIrJDVx4EDmt8nj9W0s6LYrTPfz/Tpe72mJt3iVpoaRbmNkCvnwCNpd0gn9anYWSVhDqAkCZ6JdUQfgACHXLJnyDCB8Q6kLplu4gfAAg1jMBAN5hCYSPJR+AoCF8eHwAiB60ctu38R4iACJZNocPj49lDAB4fACkeKAsBoB3AwClHPkQPwDA5QcQkxaA8AEgesACZgAxuw94fAAACB+jPazXdo8NIHyIHgCwjg+AARDw+AAA1pdZXQCAslAh1AUAQl2AElClChA+No8GAIQPAIDlLAAAeHwAAAgfAADCBwCwjlJD+AAAjw8AeFcX4QNAzADhAwBA+AAAEL51MKwhtAEAPD4AUGnzuwgfgNiKknV8AACEuixdgFLbBR5fC+b8+ep5AISPr6UCACDUBSh3+gOnoIUnN1p1rVvtRZSN9X8ALb6cpdrC+ZkaEyOgsW82RI6v9YSvWghfews38Fg3G6qQChATFthAS7Z9m0VvgqSOFizkBpK6xyh87ZLGYyctyQuxiW6qq6WYIKmrQ9IaSSsk9buRqy00cbPSZVszhvOHJK2ya1xhL9aWsYkhSUskDYzynD72422pidwVkvo7JM2T9ElJ35DUOUaRWBfptJg/IWnxGM5fLOk7kq6xNzyI7az3tFv4ltnuR8Otkg62PQ1Qhet1iNtZtP3/ARE2jtF0canJAAAAAElFTkSuQmCC';
+        const LOGO_UIEA = 'data:image/png;base64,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';
+
+        // Valor em Kz com espaços normais (o formato do navegador usa espaços especiais que o PDF não desenha)
+        function pdfMoney(v) {
+            const n = Math.round((parseFloat(v) || 0) * 100) / 100;
+            const [i, d] = n.toFixed(2).split('.');
+            return i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + d + ' Kz';
+        }
+        function pdfNice(t) {
+            if (!t) return 'N/A';
+            t = String(t);
+            if (/[A-ZÀ-Ý ]/.test(t)) return t;
+            return t.split('-').map((w, i) => (i > 0 && ['de', 'da', 'do', 'dos', 'das', 'e'].includes(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+        }
+        function pdfMetodo(m) {
+            return m === 'mao' ? 'Dinheiro em espécie' : (m === 'transferencia' ? 'Transferência bancária' : 'Não disponível');
+        }
+        function pdfData(iso, comHora) {
+            if (!iso) return 'Não disponível';
+            const d = new Date(iso);
+            if (isNaN(d)) return String(iso);
+            const dia = d.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            return comHora ? dia + ' às ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : dia;
+        }
+
         function generateReceipt() {
             const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
+            const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+            const W = 210, M = 16;
+            const INK = [24, 39, 71], WINE = [117, 34, 41], GOLD = [178, 137, 56], SOFT = [250, 247, 241], LINE = [218, 212, 199], GREY = [95, 105, 125];
 
-            // Resto do código de geração do PDF (mantém o código original da função downloadReceipt)
-            const activityNames = {
-                'acampamento': 'Acampamento',
-                'piquenique': 'Piquenique',
-                'gala': 'Gala',
-                'encontros-de-casais': 'Encontros de Casais',
-                'excursao': 'Excursão'
+            const restante = Math.max(0, parseFloat(formData.remaining) || 0);
+            const pagoTudo = !!formData.pago || restante <= 0.009;
+            const prestacoes = Array.isArray(formData.prestacoes) ? formData.prestacoes.filter(p => p.pago !== false) : [];
+            const valorPago = prestacoes.length ? prestacoes.reduce((a, p) => a + (parseFloat(p.valor) || 0), 0) : (parseFloat(formData.paidAmount) || 0);
+            const tipo = formData.isSecond ? 'Segunda prestação'
+                : (pagoTudo ? 'Pagamento integral (1 prestação)' : 'Primeira prestação');
+            const actividade = formData.activityName || pdfNice(formData.activity);
+            const departamento = formData.departamentoNome || pdfNice(formData.departamento);
+
+            // ---- Cabeçalho institucional com os dois logótipos ----
+            doc.addImage(LOGO_IEL, 'PNG', M, 9, 22, 20);
+            doc.addImage(LOGO_UIEA, 'PNG', W - M - 26, 9, 26, 20);
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(...INK);
+            doc.text(INSTITUICAO.nome, W / 2, 17, { align: 'center' });
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...GREY);
+            doc.text(INSTITUICAO.uniao, W / 2, 23, { align: 'center' });
+            doc.text('Secretaria · Inscrições em actividades', W / 2, 28, { align: 'center' });
+            doc.setDrawColor(...INK); doc.setLineWidth(0.8); doc.line(M, 33, W - M, 33);
+            doc.setDrawColor(...GOLD); doc.setLineWidth(0.8); doc.line(M, 34.4, M + 38, 34.4);
+
+            // ---- Título + referência ----
+            doc.setFillColor(...INK); doc.roundedRect(M, 41, W - 2 * M, 12, 2, 2, 'F');
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(255, 255, 255);
+            doc.text('COMPROVATIVO DE INSCRIÇÃO', M + 6, 49);
+            // selo de estado
+            const selo = pagoTudo ? 'PAGO' : 'PAGAMENTO PARCIAL';
+            doc.setFontSize(8.5);
+            const sw = doc.getTextWidth(selo) + 8;
+            doc.setFillColor(...(pagoTudo ? [47, 125, 74] : GOLD));
+            doc.roundedRect(W - M - 4 - sw, 43.5, sw, 7, 1.5, 1.5, 'F');
+            doc.setTextColor(255, 255, 255); doc.text(selo, W - M - 4 - sw / 2, 48.3, { align: 'center' });
+
+            doc.setFillColor(...SOFT); doc.setDrawColor(...LINE); doc.setLineWidth(0.3);
+            doc.roundedRect(M, 56, W - 2 * M, 14, 2, 2, 'FD');
+            doc.setFontSize(8); doc.setTextColor(...GREY); doc.setFont('helvetica', 'normal');
+            doc.text('REFERÊNCIA', M + 5, 61.5); doc.text('DATA DE EMISSÃO', W / 2 + 4, 61.5);
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...WINE);
+            doc.text(String(formData.referencia || 'N/A'), M + 5, 67.3);
+            doc.setTextColor(...INK); doc.setFontSize(11);
+            doc.text(pdfData(formData.timestamp, true), W / 2 + 4, 67.3);
+
+            // ---- Tabelas ----
+            let y = 78;
+            const secao = (titulo, linhas) => {
+                doc.autoTable({
+                    startY: y,
+                    margin: { left: M, right: M },
+                    head: [[{ content: titulo, colSpan: 2 }]],
+                    body: linhas,
+                    theme: 'plain',
+                    styles: { font: 'helvetica', fontSize: 9.5, cellPadding: { top: 2, bottom: 2, left: 3, right: 3 }, textColor: INK, lineColor: LINE, lineWidth: 0 },
+                    headStyles: { fillColor: SOFT, textColor: WINE, fontStyle: 'bold', fontSize: 9, lineWidth: { bottom: 0.4 }, lineColor: GOLD },
+                    columnStyles: { 0: { cellWidth: 48, textColor: GREY }, 1: { fontStyle: 'bold' } },
+                    didDrawCell: d => {
+                        if (d.section === 'body') {
+                            doc.setDrawColor(...LINE); doc.setLineWidth(0.2);
+                            doc.line(d.cell.x, d.cell.y + d.cell.height, d.cell.x + d.cell.width, d.cell.y + d.cell.height);
+                        }
+                    }
+                });
+                y = doc.lastAutoTable.finalY + 6;
             };
+            const contacto = (n, t) => (n || t) ? `${n || '—'}  ·  ${t || '—'}` : 'Não informado';
 
-            const activityUnits = {
-                'encontros-de-casais': 'por casal',
-                'acampamento': 'por pessoa',
-                'piquenique': 'por pessoa',
-                'gala': 'por pessoa',
-                'excursao': 'por pessoa'
-            };
+            secao('DADOS DO PARTICIPANTE', [
+                ['Nome completo', formData.fullName || 'N/A'],
+                ['Departamento', departamento],
+                ['E-mail', formData.email || 'N/A'],
+                ['Telefone', formData.phone || 'N/A'],
+                ['Contacto de emergência 1', contacto(formData.emergenciaNome1, formData.emergenciaTelefone1)],
+                ['Contacto de emergência 2', contacto(formData.emergenciaNome2, formData.emergenciaTelefone2)]
+            ]);
 
-            const instituicao = {
-                nome: "IGREJA EVANGÉLICA DO LUBANGO",
-                endereco: "Dr.António Agostinho Neto, Lubango, Angola",
-                telefone: "+244 939 207 821",
-                email: "apoio@igrejaevangelicadolubango.org",
-                site: "www.igrejaevangelicadolubango.org",
-                iban: "AO06 0006 0000 0000 0000 0000 3",
-                nib: "0006 0000 0000 0000 0000 23"
-            };
+            secao('ACTIVIDADE E PAGAMENTO', [
+                ['Actividade', actividade],
+                ['Tipo de pagamento', tipo],
+                ['Método', pdfMetodo(formData.paymentMethod)],
+                ['Valor total', pdfMoney(formData.total)],
+                ['Valor pago', pdfMoney(valorPago)],
+                ['Valor em falta', restante > 0 ? pdfMoney(restante) : 'Nenhum — inscrição liquidada']
+            ]);
 
-            const departamento = formData.departamento || 'N/A';
-            const dataInscricao = formData.timestamp 
-                ? new Date(formData.timestamp).toLocaleDateString('pt-AO', { day: '2-digit', month: '2-digit', year: 'numeric' })
-                : 'Data não disponível';
-            const horaInscricao = formData.timestamp 
-                ? new Date(formData.timestamp).toLocaleTimeString('pt-AO', { hour: '2-digit', minute: '2-digit' })
-                : 'Hora não disponível';
-            const valorTotal = formData.total ? formatCurrency(formData.total) : 'Kz 0,00';
-            const valorPago = formData.paidAmount ? formatCurrency(formData.paidAmount) : 'Kz 0,00';
-            const prestacaoTitle = formData.isSecond ? 'Segunda Prestação' : (formData.paidAmount < formData.total ? 'Primeira Prestação' : 'Pagamento em Uma Prestação (Integral)');
-            const remaining = formData.remaining || 0;
-
-            // Cabeçalho institucional
-            doc.setFillColor(40, 53, 147);
-            doc.rect(0, 0, 210, 30, 'F');
-            doc.setFontSize(16);
-            doc.setTextColor(255, 255, 255);
-            doc.text(instituicao.nome, 105, 15, { align: 'center' });
-
-            // Linha divisória
-            doc.setDrawColor(200, 200, 200);
-            doc.setLineWidth(0.5);
-            doc.line(20, 35, 190, 35);
-
-            // Título do documento
-            doc.setFontSize(14);
-            doc.setTextColor(40, 53, 147);
-            doc.text('COMPROVATIVO DE INSCRIÇÃO', 105, 45, { align: 'center' });
-
-            // Código de referência
-            doc.setFontSize(10);
-            doc.setTextColor(100, 100, 100);
-            doc.text(`Código: ${formData.referencia || 'N/A'}`, 20, 55);
-            doc.text(`Data: ${dataInscricao} ${horaInscricao}`, 160, 55);
-
-            // Linha divisória
-            doc.line(20, 60, 190, 60);
-
-            // Configurações de texto
-            doc.setFontSize(11);
-            doc.setTextColor(0, 0, 0);
-
-            // Dados da inscrição
-            let yPosition = 70;
-
-            const addText = (label, value, y) => {
-                doc.setFont('helvetica', 'bold');
-                doc.text(`${label}:`, 20, y);
-                doc.setFont('helvetica', 'normal');
-                doc.text(value, 60, y);
-                return y + 7;
-            };
-
-            yPosition = addText('Actividade', `${activityNames[formData.activity] || formData.activity} (${activityUnits[formData.activity] || 'por pessoa'})`, yPosition);
-            yPosition = addText('Departamento', departamento, yPosition);
-            yPosition = addText('Participante', formData.fullName, yPosition);
-            yPosition = addText('Email', formData.email || 'N/A', yPosition);
-            yPosition = addText('Telefone', formData.phone || 'N/A', yPosition);
-            yPosition += 5;
-
-            doc.setFont('helvetica', 'bold');
-            doc.text('Contactos de Emergência:', 20, yPosition);
-            yPosition += 7;
-            yPosition = addText('Contacto 1', 
-                `${formData.emergenciaNome1 || 'Não informado'} - ${formData.emergenciaTelefone1 || 'Não informado'}`, 
-                yPosition);
-            yPosition = addText('Contacto 2', 
-                `${formData.emergenciaNome2 || 'Não informado'} - ${formData.emergenciaTelefone2 || 'Não informado'}`, 
-                yPosition);
-            yPosition += 10;
-
-            doc.setFillColor(240, 240, 240);
-            doc.rect(20, yPosition, 170, 40 + (remaining > 0 ? 7 : 0), 'F');
-            doc.setFont('helvetica', 'bold');
-            doc.text('DETALHES DO PAGAMENTO:', 25, yPosition + 7);
-            doc.setFont('helvetica', 'normal');
-            let paymentY = yPosition + 15;
-            doc.text(`• Tipo: ${prestacaoTitle}`, 25, paymentY);
-            paymentY += 7;
-            doc.text(`• Método: ${formData.paymentMethod === 'mao' ? 'Dinheiro em Espécie' : 'Transferência Bancária'}`, 25, paymentY);
-            paymentY += 7;
-            doc.text(`• Valor Pago: ${valorPago}`, 25, paymentY);
-            if (remaining > 0) {
-                paymentY += 7;
-                doc.text(`• Restante: ${formatCurrency(remaining)}`, 25, paymentY);
-            }
-            if (formData.paymentMethod === 'transferencia') {
-                paymentY += 7;
-                doc.text(`• Referência: ${formData.referencia || 'N/A'}`, 25, paymentY);
-            }
-            yPosition += 40 + (remaining > 0 ? 7 : 0);
-
-            doc.setFontSize(12);
-            doc.setFont('helvetica', 'bold');
-            doc.text(`TOTAL: ${valorTotal}`, 20, yPosition + 10);
-
-            doc.line(20, yPosition + 15, 190, yPosition + 15);
-
-            if (formData.paymentMethod === 'transferencia') {
-                yPosition += 25;
-                doc.setFont('helvetica', 'bold');
-                doc.text('DADOS BANCÁRIOS:', 20, yPosition);
-                doc.setFont('helvetica', 'normal');
-                yPosition += 7;
-                doc.text(`• Titular: ${instituicao.nome}`, 25, yPosition);
-                yPosition += 7;
-                doc.text(`• IBAN: ${instituicao.iban}`, 25, yPosition);
-                yPosition += 7;
-                doc.text(`• NIB: ${instituicao.nib}`, 25, yPosition);
+            // Histórico das prestações (quando existe)
+            if (prestacoes.length) {
+                doc.autoTable({
+                    startY: y,
+                    margin: { left: M, right: M },
+                    head: [['Prestação', 'Valor', 'Método', 'Data']],
+                    body: prestacoes.map(p => [p.numero + 'ª', pdfMoney(p.valor), pdfMetodo(p.metodo), pdfData(p.data, false)]),
+                    theme: 'striped',
+                    styles: { font: 'helvetica', fontSize: 9, textColor: INK, cellPadding: 2.2 },
+                    headStyles: { fillColor: INK, textColor: 255, fontStyle: 'bold' },
+                    alternateRowStyles: { fillColor: SOFT }
+                });
+                y = doc.lastAutoTable.finalY + 6;
             }
 
-            doc.setFontSize(9);
-            doc.setTextColor(100, 100, 100);
-            yPosition = 270;
-            doc.text(instituicao.endereco, 105, yPosition, { align: 'center' });
-            yPosition += 5;
-            doc.text(`Telefone: ${instituicao.telefone} | Email: ${instituicao.email}`, 105, yPosition, { align: 'center' });
-            yPosition += 5;
-            doc.text(`Site: ${instituicao.site}`, 105, yPosition, { align: 'center' });
+            // Total em destaque
+            if (y > 235) { doc.addPage(); y = 20; }
+            doc.setFillColor(...INK); doc.roundedRect(M, y, W - 2 * M, 12, 2, 2, 'F');
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(255, 255, 255);
+            doc.text('TOTAL DA INSCRIÇÃO', M + 6, y + 7.6);
+            doc.setFontSize(13); doc.setTextColor(243, 217, 142);
+            doc.text(pdfMoney(formData.total), W - M - 6, y + 8, { align: 'right' });
+            y += 18;
 
-            const safeFullName = formData.fullName.replace(/[^a-zA-Z0-9]/g, '_');
-            const safePrestacaoTitle = prestacaoTitle.replace(/[^a-zA-Z0-9]/g, '_');
-            doc.save(`Comprovativo_Inscricao_${safeFullName}_${safePrestacaoTitle}_${Date.now()}.pdf`);
-            console.log('PDF gerado com sucesso:', `Comprovativo_Inscricao_${safeFullName}_${safePrestacaoTitle}_${Date.now()}.pdf`);
+            // Dados bancários — aparecem sempre
+            const hBanco = restante > 0 ? 34 : 26;
+            if (y + hBanco > 274) { doc.addPage(); y = 20; }
+            doc.setFillColor(253, 248, 236); doc.setDrawColor(...GOLD); doc.setLineWidth(0.4);
+            doc.setLineDashPattern([1.2, 1.2], 0);
+            doc.roundedRect(M, y, W - 2 * M, hBanco, 2, 2, 'FD');
+            doc.setLineDashPattern([], 0);
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...WINE);
+            doc.text('DADOS BANCÁRIOS DA IGREJA', M + 5, y + 6.5);
+            doc.setFontSize(9.5); doc.setTextColor(...INK);
+            doc.setFont('helvetica', 'normal'); doc.text('Titular:', M + 5, y + 13); doc.setFont('helvetica', 'bold'); doc.text(INSTITUICAO.nome, M + 22, y + 13);
+            doc.setFont('helvetica', 'normal'); doc.text('IBAN:', M + 5, y + 19.5); doc.setFont('helvetica', 'bold'); doc.text(INSTITUICAO.iban, M + 22, y + 19.5);
+            doc.setFont('helvetica', 'normal'); doc.text('NIB:', M + 108, y + 19.5); doc.setFont('helvetica', 'bold'); doc.text(INSTITUICAO.nib, M + 118, y + 19.5);
+            if (restante > 0) {
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...GREY);
+                doc.text(`Para pagar a segunda prestação (${pdfMoney(restante)}), indique a referência ${formData.referencia || ''} no site da Igreja.`, M + 5, y + 28);
+            }
+            y += hBanco + 6;
+
+            // ---- Rodapé em todas as páginas ----
+            const n = doc.getNumberOfPages();
+            for (let i = 1; i <= n; i++) {
+                doc.setPage(i);
+                doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, 278, W - M, 278);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...GREY);
+                doc.text(`${INSTITUICAO.endereco}  ·  Tel.: ${INSTITUICAO.telefone}`, W / 2, 283, { align: 'center' });
+                doc.text(`${INSTITUICAO.email}  ·  ${INSTITUICAO.site}`, W / 2, 287.5, { align: 'center' });
+                doc.setFontSize(7); doc.text(`Documento gerado automaticamente pelo site da IEL  ·  Página ${i}/${n}`, W / 2, 292, { align: 'center' });
+            }
+
+            const limpar = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+            doc.save(`Comprovativo_${limpar(formData.referencia || 'inscricao')}_${limpar(formData.fullName)}.pdf`);
         }
 
         function ensureFormDataCompleteness() {
@@ -1154,7 +1288,7 @@
             document.getElementById('nextStep1').disabled = true;
             document.getElementById('nextStep2').disabled = true;
             document.getElementById('nextStep3').disabled = true;
-            document.getElementById('nextStep3').innerHTML = 'Finalizar Inscrição ➡️';
+            document.getElementById('nextStep3').innerHTML = 'Finalizar inscrição <i class="bi bi-check2-circle"></i>';
             
             Object.values(steps).forEach(step => step.classList.add('hidden'));
             steps[1].classList.remove('hidden');
@@ -1238,22 +1372,22 @@
                     // Assume o primeiro resultado
                     currentInscricao = data.inscricoes[0];
                     let summaryHtml = `
-                        <div class="flex justify-between">
+                        <div class="rs-row">
                             <span>Atividade:</span>
                             <span class="font-semibold">${currentInscricao.activity}</span>
                         </div>
-                        <div class="flex justify-between">
+                        <div class="rs-row">
                             <span>Participante:</span>
                             <span class="font-semibold">${currentInscricao.fullName}</span>
                         </div>
-                        <div class="flex justify-between">
+                        <div class="rs-row">
                             <span>Total:</span>
                             <span class="font-semibold">${formatCurrency(currentInscricao.total)}</span>
                         </div>
                     `;
                     if (currentInscricao.pago || currentInscricao.remaining <= 0) {
                         summaryHtml += `
-                            <div class="flex justify-between">
+                            <div class="rs-row">
                                 <span class="font-bold text-green-600">Status:</span>
                                 <span class="font-semibold text-green-600">Inscrição totalmente paga</span>
                             </div>
@@ -1263,15 +1397,15 @@
                                 const metodo = p.metodo === 'mao' ? 'Dinheiro em Espécie' : 
                                             p.metodo === 'transferencia' ? 'Transferência Bancária' : 'Não disponível';
                                 summaryHtml += `
-                                    <div class="flex justify-between">
+                                    <div class="rs-row">
                                         <span>Prestação ${p.numero}:</span>
                                         <span class="font-semibold">${formatCurrency(p.valor)}</span>
                                     </div>
-                                    <div class="flex justify-between">
+                                    <div class="rs-row">
                                         <span>Método da Prestação ${p.numero}:</span>
                                         <span class="font-semibold">${metodo}</span>
                                     </div>
-                                    <div class="flex justify-between">
+                                    <div class="rs-row">
                                         <span>Data da Prestação ${p.numero}:</span>
                                         <span class="font-semibold">${p.data}</span>
                                     </div>
@@ -1283,19 +1417,19 @@
                         goToStep(4);
                     } else {
                         summaryHtml += `
-                            <div class="flex justify-between">
+                            <div class="rs-row">
                                 <span>Pago anteriormente:</span>
                                 <span class="font-semibold">${formatCurrency(currentInscricao.paid)}</span>
                             </div>
-                            <div class="flex justify-between">
+                            <div class="rs-row">
                                 <span>Método da Primeira Prestação:</span>
                                 <span class="font-semibold">${currentInscricao.prestacoes[0].metodo === 'mao' ? 'Dinheiro em Espécie' : currentInscricao.prestacoes[0].metodo === 'transferencia' ? 'Transferência Bancária' : 'Não disponível'}</span>
                             </div>
-                            <div class="flex justify-between">
+                            <div class="rs-row">
                                 <span>Data da Primeira Prestação:</span>
                                 <span class="font-semibold">${currentInscricao.prestacoes[0].data}</span>
                             </div>
-                            <div class="flex justify-between">
+                            <div class="rs-row">
                                 <span>Restante:</span>
                                 <span class="font-semibold">${formatCurrency(currentInscricao.remaining)}</span>
                             </div>
@@ -1318,7 +1452,7 @@
        function processSecondPayment() {
 
         const button = document.getElementById('paySecondBtn');
-        button.innerHTML = '⏳ Processando...';
+        button.innerHTML = '<span class="rg-spin" style="width:1rem;height:1rem;border-width:2px"></span> A processar…';
         button.disabled = true;
 
         const formDataObj = new FormData();
@@ -1330,7 +1464,7 @@
             const comprovativo = document.getElementById('comprovativoSecond').files[0];
             if (!comprovativo) {
                 alert('Por favor, selecione um comprovativo para transferência.');
-                button.innerHTML = 'Pagar Segunda Prestação ➡️';
+                button.innerHTML = 'Pagar segunda prestação <i class="bi bi-arrow-right"></i>';
                 button.disabled = false;
                 return;
             }
@@ -1402,7 +1536,7 @@
                 alert(`Erro ao processar pagamento: ${error.message}`);
             })
             .finally(() => {
-                button.innerHTML = 'Pagar Segunda Prestação ➡️';
+                button.innerHTML = 'Pagar segunda prestação <i class="bi bi-arrow-right"></i>';
                 button.disabled = false;
             });
        }

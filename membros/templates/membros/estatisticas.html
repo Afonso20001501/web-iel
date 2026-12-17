@@ -1,0 +1,84 @@
+{% extends 'membros/base.html' %}
+{% block title %}Estatísticas dos membros{% endblock %}
+{% block content %}
+<div class="pn-page">
+  <div>
+    <h2>Estatísticas dos Membros</h2>
+    <p>Calculadas sobre as {{ e.total }} fichas aprovadas.</p>
+  </div>
+  <div class="pn-actions">
+    <a href="{% url 'membros:lista' %}" class="pn-btn"><i class="bi bi-person-vcard"></i> Fichas</a>
+    <a href="{% url 'membros:lista' %}?situacao=disciplina" class="pn-btn"><i class="bi bi-exclamation-diamond"></i> Disciplina</a>
+  </div>
+</div>
+
+<div class="pn-kpis">
+  <div class="pn-kpi"><small>Membros (fichas aprovadas)</small><strong>{{ e.total }}</strong><em>{{ e.pendentes }} por aprovar{% if e.do_site %} · {{ e.do_site }} enviadas pelo site{% endif %}</em></div>
+  <div class="pn-kpi"><small>Activos</small><strong>{{ e.situacoes.0.n }}</strong><em>em comunhão regular</em></div>
+  <div class="pn-kpi {% if e.inactivos %}alerta{% endif %}"><small>Inactivos / disciplina</small><strong>{{ e.inactivos }}</strong><em>exigem acompanhamento</em></div>
+  <div class="pn-kpi"><small>Novas fichas (12 meses)</small><strong>{{ e.novos_12m }}</strong><em>registadas no último ano</em></div>
+</div>
+
+<div class="pn-sec" style="margin-top:1.5rem"><h3><small>SITUAÇÃO</small>Activos, inactivos e disciplina</h3></div>
+<div class="pn-cols">
+  <section class="pn-card">
+    <div class="pn-card-h"><h3>Situação dos membros</h3><span>{{ e.total }} no total</span></div>
+    {% if e.total %}
+    <div class="pn-donut-w">
+      <div class="pn-donut" style="background:{{ e.anel_situacao }}" role="img" aria-label="Situação dos membros"><b>{{ e.total }}</b></div>
+      <ul class="pn-leg">{% for l in e.legenda_situacao %}<li><i style="background:{{ l.cor }}"></i>{{ l.rotulo }}<span>{{ l.n }} <small>({{ l.pct }}%)</small></span></li>{% endfor %}</ul>
+    </div>
+    {% else %}<p class="pn-vazio"><i class="bi bi-info-circle"></i> Ainda não há fichas aprovadas.</p>{% endif %}
+  </section>
+  <section class="pn-card">
+    <div class="pn-card-h"><h3>Membros a acompanhar</h3><span>inactivos, disciplina e outros motivos</span></div>
+    {% if e.situacoes_detalhe %}
+    <div class="pn-table-wrap"><table class="pn-table">
+      <thead><tr><th>Nome</th><th>Situação</th><th>Desde</th><th>Motivo</th></tr></thead>
+      <tbody>{% for m in e.situacoes_detalhe %}
+        <tr><td data-l="Nome"><a href="{% url 'membros:detalhe' m.pk %}">{{ m.nome }}</a></td>
+          <td data-l="Situação"><span class="pn-tag">{{ m.situacao_curta }}</span></td>
+          <td data-l="Desde">{{ m.situacao_desde|date:"d/m/Y"|default:"—" }}</td>
+          <td data-l="Motivo">{{ m.situacao_motivo|default:"—" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="pn-vazio"><i class="bi bi-check2-circle"></i> Todos os membros estão activos.</p>{% endif %}
+  </section>
+</div>
+
+<div class="pn-sec" style="margin-top:1.5rem"><h3><small>PERFIL</small>Quem são os nossos membros</h3></div>
+<div class="pn-trio">
+  <section class="pn-card">
+    <div class="pn-card-h"><h3>Género</h3></div>
+    {% if e.legenda_genero %}<div class="pn-donut-w"><div class="pn-donut" style="background:{{ e.anel_genero }};--tam:6rem" role="img" aria-label="Género"></div>
+      <ul class="pn-leg">{% for l in e.legenda_genero %}<li><i style="background:{{ l.cor }}"></i>{{ l.rotulo }}<span>{{ l.n }} <small>({{ l.pct }}%)</small></span></li>{% endfor %}</ul></div>
+    {% else %}<p class="pn-vazio">Sem dados.</p>{% endif %}
+  </section>
+  <section class="pn-card">
+    <div class="pn-card-h"><h3>Estado civil</h3></div>
+    {% for b in e.estado_civil %}<div class="pn-bar"><span class="l">{{ b.rotulo }}</span><span class="t"><span style="width:{{ b.larg }}%"></span></span><span class="v">{{ b.n }} <small>({{ b.pct }}%)</small></span></div>{% empty %}<p class="pn-vazio">Sem dados.</p>{% endfor %}
+  </section>
+  <section class="pn-card">
+    <div class="pn-card-h"><h3>Faixa etária</h3>{% if e.sem_data_nascimento %}<span>{{ e.sem_data_nascimento }} sem data</span>{% endif %}</div>
+    {% for b in e.idades %}<div class="pn-bar"><span class="l">{{ b.rotulo }}</span><span class="t"><span style="width:{{ b.larg }}%"></span></span><span class="v">{{ b.n }} <small>({{ b.pct }}%)</small></span></div>{% empty %}<p class="pn-vazio">Sem datas de nascimento.</p>{% endfor %}
+  </section>
+</div>
+
+<div class="pn-sec" style="margin-top:1.5rem"><h3><small>VIDA NA IGREJA</small>Percurso e participação</h3></div>
+<div class="pn-kpis">
+  <div class="pn-kpi"><small>Baptizados</small><strong>{{ e.baptizados }}</strong><em>{{ e.nao_baptizados }} sem data de baptismo</em></div>
+  <div class="pn-kpi"><small>Dizimistas</small><strong>{{ e.dizimistas }}</strong><em>de {{ e.total }} membros</em></div>
+  <div class="pn-kpi"><small>Com curso bíblico</small><strong>{{ e.curso_biblico }}</strong><em>formação bíblica</em></div>
+  <div class="pn-kpi"><small>Cultos domésticos</small><strong>{{ e.cultos_domesticos }}</strong><em>realizam em casa</em></div>
+</div>
+
+<div class="pn-cols" style="margin-top:.75rem">
+  <section class="pn-card">
+    <div class="pn-card-h"><h3>Novas fichas por mês</h3><span>últimos 12 meses</span></div>
+    <div class="pn-bars-v m12" role="img" aria-label="Novas fichas por mês">{% for c in e.meses %}<div class="col"><span class="v">{{ c.n }}</span><span class="b" style="height:{{ c.altura }}%"></span><span class="r">{{ c.rotulo }}</span></div>{% endfor %}</div>
+  </section>
+  <section class="pn-card">
+    <div class="pn-card-h"><h3>Aniversários por mês</h3><span>nascimentos registados</span></div>
+    <div class="pn-bars-v m12" role="img" aria-label="Aniversários por mês">{% for c in e.nascimentos %}<div class="col"><span class="v">{{ c.n }}</span><span class="b" style="height:{{ c.altura }}%"></span><span class="r">{{ c.rotulo }}</span></div>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

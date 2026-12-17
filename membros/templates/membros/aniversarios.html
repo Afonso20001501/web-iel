@@ -1,0 +1,38 @@
+{% extends 'membros/base.html' %}
+{% block title %}Aniversários do mês — Fichas de Membros{% endblock %}
+{% block mainclass %}narrow{% endblock %}
+{% block content %}
+<div class="row-between">
+  <div>
+    <h2 class="display" style="font-size:1.35rem;font-weight:600">Aniversários</h2>
+    <p class="muted" style="margin:.25rem 0 0;font-size:.88rem">{{ nascimentos|length }} aniversariante{{ nascimentos|length|pluralize }} · {{ casamentos|length }} aniversário{{ casamentos|length|pluralize }} de casamento em {{ mes_nome }}</p>
+  </div>
+  <form method="get"><select name="mes" aria-label="Mês" onchange="this.form.submit()" style="margin:0">
+    {% for n, nome in meses %}<option value="{{ n }}" {% if n == mes %}selected{% endif %}>{{ nome }}</option>{% endfor %}
+  </select></form>
+</div>
+
+{% if e_equipa %}
+<section class="cal">
+  <h3 style="font-size:1rem;font-weight:600;font-family:'Public Sans',sans-serif">Calendário de todas as datas</h3>
+  <form method="post" action="{% url 'membros:calendario_gerar' %}" style="margin-top:.75rem">{% csrf_token %}
+    <button class="btn btn-primary btn-sm">{% if link_calendario %}Substituir link privado{% else %}Gerar link privado{% endif %}</button></form>
+  {% if link_calendario %}
+  <div style="margin-top:.75rem">
+    <input type="text" readonly value="{{ link_calendario }}" id="link-cal" aria-label="Link privado do calendário" onclick="this.select()">
+    <div class="acoes" style="margin-top:.5rem">
+      <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('link-cal').value).then(function(){alert('Link copiado.')})">Copiar link</button>
+      <a class="btn btn-primary btn-sm" target="_blank" rel="noreferrer" id="sub-google" href="#">Subscrever no Google Calendar</a>
+    </div>
+    <p class="muted" style="font-size:.75rem;margin-top:.5rem">Link privado: dá acesso aos nomes e datas das fichas aprovadas. Novas fichas aparecem quando o Google actualiza a subscrição, não imediatamente. Substituir o link desactiva o anterior. Confirma os lembretes no Google Calendar.</p>
+  </div>
+  <script>document.getElementById('sub-google').href='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(document.getElementById('link-cal').value.replace(/^https?:/,'webcal:'));</script>
+  {% endif %}
+</section>
+{% endif %}
+
+<h3 class="sec-tit">🎂 Aniversários natalícios ({{ nascimentos|length }})</h3>
+{% include 'membros/_celebracoes.html' with lista=nascimentos %}
+<h3 class="sec-tit">💍 Aniversários de casamento ({{ casamentos|length }})</h3>
+{% include 'membros/_celebracoes.html' with lista=casamentos %}
+{% endblock %}

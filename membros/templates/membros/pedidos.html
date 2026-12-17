@@ -1,0 +1,39 @@
+{% extends 'membros/base.html' %}
+{% block title %}Pedidos de oração — Fichas de Membros{% endblock %}
+{% block mainclass %}narrow{% endblock %}
+{% block content %}
+<h2 class="display" style="font-size:1.35rem;font-weight:600">Pedidos de oração</h2>
+<p class="muted" style="font-size:.88rem">Pedidos, preocupações e mensagens enviados pelo site em
+<a href="{% url 'membros:pedido_publico' %}" target="_blank"><b>/membros/pedido-de-oracao/</b></a>. A equipa pastoral trata cada pedido e pode deixar uma resposta.</p>
+
+<section>
+  <h3 class="sec-tit">🙏 Pedidos recebidos ({{ total }})</h3>
+  <div class="chips" style="margin-top:0">
+    {% for valor, label, n in estados %}<a class="btn btn-sm {% if filtro == valor %}btn-primary{% else %}btn-outline{% endif %}" href="?estado={{ valor }}">{{ label }} ({{ n }})</a>{% endfor %}
+  </div>
+  <ul style="list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:.75rem">
+  {% for p in lista %}
+    <li class="card pad">
+      <div class="row-between" style="align-items:center">
+        <p style="margin:0;font-weight:500;font-size:.9rem">{{ p.get_tipo_display }}{% if p.assunto %} — {{ p.assunto }}{% endif %}</p>
+        <span class="tag {% if p.estado == 'tratado' %}tag-wine{% else %}tag-gold{% endif %}">{{ p.get_estado_display }}</span>
+      </div>
+      <p style="white-space:pre-wrap;margin:.5rem 0;font-size:.9rem">{{ p.mensagem }}</p>
+      <p class="muted" style="font-size:.75rem;margin:0">{% if p.nome %}{{ p.nome }} · {% endif %}{% if p.telefone %}{{ p.telefone }} · {% endif %}{% if p.email %}{{ p.email }} · {% endif %}{{ p.created_at|date:'d/m/Y' }}</p>
+      {% if p.resposta %}<p style="margin:.5rem 0 0;font-size:.85rem;border-left:3px solid #b28938;padding-left:.6rem"><b>Resposta:</b> {{ p.resposta }}</p>{% endif %}
+      {% if p.link_whatsapp %}<p style="margin:.5rem 0 0"><a class="btn btn-outline btn-sm" href="{{ p.link_whatsapp }}" target="_blank" rel="noreferrer">Responder por WhatsApp</a></p>{% endif %}
+      {% if e_equipa %}
+      <form method="post" action="{% url 'membros:pedido_estado' p.pk %}" style="margin-top:.75rem">{% csrf_token %}
+        <textarea name="resposta" rows="2" placeholder="Resposta (opcional)">{{ p.resposta }}</textarea>
+        <div class="acoes" style="margin-top:.5rem">
+          {% if p.estado != 'pendente' %}<button class="btn btn-outline btn-sm" name="estado" value="pendente">Reabrir</button>{% endif %}
+          {% if p.estado != 'em_curso' %}<button class="btn btn-outline btn-sm" name="estado" value="em_curso">Iniciar tratamento</button>{% endif %}
+          {% if p.estado != 'tratado' %}<button class="btn btn-outline btn-sm" name="estado" value="tratado">Marcar como atendido</button>{% endif %}
+        </div>
+      </form>
+      {% endif %}
+    </li>
+  {% empty %}<li class="vazio">Ainda não há pedidos.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

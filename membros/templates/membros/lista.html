@@ -1,0 +1,59 @@
+{% extends 'membros/base.html' %}
+{% block content %}
+<div class="row-between">
+  <div>
+    <h2 class="display" style="font-size:1.35rem;font-weight:600">Membros</h2>
+    <p class="muted" style="margin:.25rem 0 0;font-size:.88rem">
+      {{ total }} ficha{{ total|pluralize }} registada{{ total|pluralize }}{% if termo %} · {{ encontrados }} encontrada(s){% endif %}
+      {% if pendentes and e_equipa %} · <span class="tag tag-gold">{{ pendentes }} por aprovar</span>{% endif %}
+    </p>
+  </div>
+  <form method="get" class="search">
+    <input type="search" name="q" value="{{ termo }}" placeholder="Pesquisar por nome, telefone…" aria-label="Pesquisar">
+  </form>
+</div>
+
+{% if e_equipa %}
+<nav class="pn-tabs" style="margin-top:1rem" aria-label="Situação dos membros">
+  <a href="?{% if termo %}q={{ termo|urlencode }}{% endif %}" class="{% if not situacao %}on{% endif %}">Todos</a>
+  {% for s in situacoes %}<a href="?situacao={{ s.chave }}{% if termo %}&q={{ termo|urlencode }}{% endif %}" class="{% if situacao == s.chave %}on{% endif %}">{{ s.nome }} <b>{{ s.n }}</b></a>{% endfor %}
+  <a href="{% url 'membros:estatisticas' %}"><i class="bi bi-bar-chart-line"></i> Estatísticas</a>
+</nav>
+<details class="ajuda" style="margin-top:.75rem">
+  <summary>Link para os membros preencherem a própria ficha</summary>
+  <p class="muted" style="font-size:.82rem;margin:.5rem 0">Partilhe este endereço (WhatsApp, e-mail…). As fichas recebidas ficam <strong>por aprovar</strong> até a secretaria as rever.</p>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <input type="text" readonly value="{{ link_ficha }}" id="link-ficha" style="flex:1;min-width:14rem;margin:0" onclick="this.select()">
+    <button type="button" class="btn btn-outline btn-sm" onclick="var i=document.getElementById('link-ficha');i.select();navigator.clipboard&&navigator.clipboard.writeText(i.value);this.textContent='Copiado ✓'">Copiar</button>
+    <a class="btn btn-outline btn-sm" href="{% url 'membros:ficha_publica' %}" target="_blank" rel="noopener">Abrir</a>
+  </div>
+</details>
+{% endif %}
+
+{% if not encontrados %}
+  <div class="vazio" style="margin-top:2.5rem">
+    <p style="margin:0">{% if total == 0 %}Ainda não há fichas registadas.{% else %}Nenhum membro encontrado.{% endif %}</p>
+    {% if total == 0 %}<p style="margin:1rem 0 0"><a class="btn btn-primary" href="{% url 'membros:criar' %}">Criar a primeira ficha</a></p>{% endif %}
+  </div>
+{% else %}
+  <div style="margin-top:1.5rem">
+  {% for letra, membros in grupos %}
+    <section style="margin-bottom:1.5rem">
+      <h3 class="letra">{{ letra }}</h3>
+      <ul class="lista">
+      {% for m in membros %}
+        <li><a href="{% url 'membros:detalhe' m.pk %}">
+          {% if m.foto %}<img class="avatar" src="{{ m.foto.url }}" alt="Fotografia de {{ m.nome }}" loading="lazy">{% else %}<span class="avatar">{{ m.iniciais }}</span>{% endif %}
+          <span class="t">
+            <span class="n" style="display:block">{{ m.nome }}{% if m.pendente %} <span class="tag tag-gold">Por aprovar</span>{% endif %}{% if m.origem == 'site' and m.pendente %} <span class="tag tag-wine">Enviada pelo membro</span>{% endif %}{% if m.alerta_situacao %} <span class="tag tag-wine">{{ m.situacao_curta }}</span>{% endif %}</span>
+            <span class="s" style="display:block">{{ m.resumo }}</span>
+          </span>
+          <span class="muted">›</span>
+        </a></li>
+      {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

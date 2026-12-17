@@ -1,6 +1,6 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
-from . import views
+from . import views, conteudo, dedicacao
 
 app_name = 'webiel'
 
@@ -30,8 +30,8 @@ urlpatterns = [
     path('inscricao/search/', views.search_inscricao, name='search_inscricao'),  # Novo endpoint para busca
     path('inscricao/pay_second/', views.pay_second_inscricao, name='pay_second_inscricao'),  # Novo endpoint para pagamento da segunda prestação
    
-    
-    #AREA DE ADMINISTRAÇÃO
+
+    # ÁREA DE ADMINISTRAÇÃO
     path('login/', auth_views.LoginView.as_view(
         template_name='webiel/pages/login.html',
         redirect_authenticated_user=True,
@@ -42,19 +42,29 @@ urlpatterns = [
         template_name='webiel/pages/password_reset.html'
     ), name='password_reset'),
     path('dashboard/', views.DashboardView.as_view(), name='dashboard'),   
+    path('cartas-pendentes/', views.CartasPendentesView.as_view(), name='cartas_pendentes'),
     path('marcar-feita/', views.marcar_feita, name='marcar_feita'),
     path('cartas-feitas/', views.CartasFeitasView.as_view(), name='cartas_feitas'), 
-    path('password_reset/', auth_views.PasswordResetView.as_view(template_name='webiel/pages/password_reset.html'), name='password_reset'),
     path('publicacoes/criar/', views.CriarPublicacaoView.as_view(), name='publicacao_criar'),
     path('publicacoes/editar/<slug:slug>/', views.EditarPublicacaoView.as_view(), name='publicacao_editar'),
     path('publicacoes/deletar/<slug:slug>/', views.DeletarPublicacaoView.as_view(), name='publicacao_deletar'),
     path('nubentes/', views.NubentesListView.as_view(), name='nubentes'),
     path('nubentes/download/', views.DownloadNubentesView.as_view(), name='nubentes_download'),
     path('publicacoes/', views.PublicacoesListView.as_view(), name='publicacoes'),
+    # Dedicação de Crianças (inscrição no site + gestão no painel)
+    path('dedicacao-de-criancas/', dedicacao.dedicacao_publica, name='dedicacao'),
+    path('dedicacoes/', dedicacao.dedicacoes, name='dedicacoes'),
+    path('dedicacoes/<int:pk>/', dedicacao.dedicacao_acao, name='dedicacao_acao'),
+    # Conteúdo do site (notícias, actividades dos departamentos, transmissão em direto)
+    path('conteudo/', conteudo.conteudo, name='conteudo'),
+    path('conteudo/transmissao/', conteudo.transmissao, name='transmissao'),
+    path('conteudo/transmissao/<int:pk>/<str:acao>/', conteudo.transmissao_acao, name='transmissao_acao'),
+    path('conteudo/actividades/<slug:dep>/', conteudo.actividades, name='actividades'),
+    path('conteudo/actividades/<slug:dep>/<int:pk>/editar/', conteudo.actividades, name='actividade_editar'),
+    path('conteudo/actividades/<slug:dep>/<int:pk>/apagar/', conteudo.actividade_apagar, name='actividade_apagar'),
     path('publicacoes/toggle/', views.toggle_publicacao, name='toggle_publicacao'),
     path('banco-de-alimentacao/', views.BancoDeAlimentacaoListView.as_view(), name='banco_de_alimentacao'),
     path('banco-de-alimentacao/download/', views.DownloadBancoDeAlimentacaoView.as_view(), name='banco_de_alimentacao_download'),
-    path('marcar-feita/', views.marcar_feita, name='marcar_feita'),
     path('visualizar-carta/<int:carta_id>/', views.visualizar_carta, name='visualizar_carta'),
     path('editar-carta/<int:carta_id>/', views.editar_carta, name='editar_carta'),
     path('deletar-carta/<int:carta_id>/', views.deletar_carta, name='deletar_carta'),

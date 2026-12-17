@@ -270,10 +270,10 @@
 
                                 <!-- DESCRIÇÃO -->
 
-                                {% if atividade_adolescente.descrica %}
+                                {% if atividade_adolescente.descricao %}
 
                                 <p class="event-description">
-                                    {{ atividade_adolescente.descrica|safe }}
+                                    {{ atividade_adolescente.descricao|linebreaksbr }}
                                 </p>
 
                                 {% endif %}
@@ -750,11 +750,12 @@
 
 
                         <a
-                            href="#"
+                            href="{% url "webiel:registro" %}"
                             class="btn btn-brand w-100"
                         >
 
                             <i class="bx bx-right-arrow-alt"></i>
+                            
 
                             Inscrição para Actividades
 

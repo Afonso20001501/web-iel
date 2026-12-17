@@ -1,113 +1,206 @@
-{% load static widget_tweaks %}
-<!DOCTYPE html>
-<html lang="pt-br">
+{% load static widget_tweaks %}<!DOCTYPE html>
+<html lang="pt">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Seja Bem-vindo ao Painel Administrativo da IEL</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <meta name="robots" content="noindex" />
+    <title>Entrar — Painel Administrativo · Igreja Evangélica do Lubango</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
-    <link rel="stylesheet" href="{% static 'webiel/css/admin.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{% static 'webiel/img/icons/logo.png' %}"/>
+    <style>
+/* Página de entrada do painel — mesmo design do painel (creme, azul-marinho, vinho, ouro) */
+:root{--ink:#182747;--ink-soft:#515c74;--wine:#752229;--wine-dk:#5d1a20;--gold:#b28938;--gold-soft:#f8eccf;
+  --bg:#faf7f1;--card:#fff;--secondary:#f0ece4;--border:#dad4c7;--field:#fbf9f5}
+html[data-tema="dark"]{color-scheme:dark;--ink:#e6e9f2;--ink-soft:#a6b0c6;--wine:#c4545d;--wine-dk:#a8434c;--gold:#d6aa52;--gold-soft:#3a3120;
+  --bg:#0f1628;--card:#172036;--secondary:#212b46;--border:#2f3a5a;--field:#0f1628}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body.lg{font-family:"Public Sans",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5}
+h1{font-family:"Fraunces",Georgia,serif}
 
+.lg-wrap{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+
+/* ---- lado esquerdo ---- */
+.lg-hero{position:relative;background:linear-gradient(160deg,rgba(24,39,71,.93),rgba(24,39,71,.82) 55%,rgba(117,34,41,.78)),var(--foto) center/cover no-repeat;color:#fff;display:flex}
+.lg-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(60rem 30rem at 0% 100%,rgba(178,137,56,.28),transparent 60%);pointer-events:none}
+.lg-hero-in{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;gap:2rem;width:100%;max-width:34rem;margin:0 auto;padding:2.5rem 2.25rem}
+.lg-marca{display:inline-flex;align-items:center;gap:.85rem;color:#fff;text-decoration:none}
+.lg-marca img{width:3.5rem;height:3.5rem;border-radius:50%;background:#fff;padding:.2rem;object-fit:contain}
+.lg-marca span{font-family:"Fraunces",Georgia,serif;font-size:1.2rem;font-weight:600;line-height:1.2}
+.lg-marca small{display:block;font-family:"Public Sans",sans-serif;font-size:.7rem;letter-spacing:.2em;color:#e8cf8f;margin-top:.15rem}
+.lg-verso{margin:auto 0}
+.lg-verso .bi-quote{font-size:3.5rem;line-height:1;color:var(--gold);opacity:.9}
+.lg-verso p{font-family:"Fraunces",Georgia,serif;font-size:clamp(1.3rem,2.2vw,1.85rem);line-height:1.35;margin:.2rem 0 1rem;font-weight:600}
+.lg-verso span{display:inline-block;padding:.25rem .7rem;border:1px solid rgba(255,255,255,.35);border-radius:999px;font-size:.8rem;letter-spacing:.04em;color:#f3e3b4}
+.lg-hora{margin:0;font-size:.92rem;color:#e7ebf5;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.lg-hora i{color:var(--gold)}.lg-hora span{font-variant-numeric:tabular-nums;font-weight:600;font-size:1.05rem}.lg-hora small{opacity:.75}
+
+/* ---- lado direito ---- */
+.lg-painel{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2rem 1.25rem;gap:1.5rem}
+.lg-card{width:100%;max-width:26rem;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem 1.9rem;
+  box-shadow:0 1px 2px rgba(24,39,71,.08),0 18px 50px rgba(24,39,71,.12)}
+.lg-topo{text-align:center;margin-bottom:1.4rem}
+.lg-selo{display:inline-flex;align-items:center;justify-content:center;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--gold-soft);color:var(--wine);font-size:1.4rem;margin-bottom:.8rem}
+.lg-topo h1{margin:0 0 .35rem;font-size:1.55rem;font-weight:700;color:var(--ink)}
+.lg-topo p{margin:0;font-size:.88rem;color:var(--ink-soft)}
+
+.lg-campo{margin-bottom:1.1rem}
+.lg-campo label{display:block;font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin-bottom:.4rem}
+.lg-input{position:relative;display:flex;align-items:center}
+.lg-input>i{position:absolute;left:.9rem;color:var(--gold);font-size:1.05rem;pointer-events:none}
+.lg-in{width:100%;height:3rem;padding:0 2.9rem 0 2.6rem;border:1px solid var(--border);border-radius:10px;background:var(--field);color:var(--ink);font:inherit;font-size:.95rem;transition:border-color .15s,box-shadow .15s,background .15s}
+.lg-in::placeholder{color:#9aa3b5}
+.lg-in:focus{outline:0;border-color:var(--gold);background:var(--card);box-shadow:0 0 0 3px rgba(178,137,56,.22)}
+.lg-olho{position:absolute;right:.35rem;width:2.3rem;height:2.3rem;border:0;background:none;color:var(--ink-soft);border-radius:8px;cursor:pointer;font-size:1.1rem}
+.lg-olho:hover{background:var(--secondary);color:var(--ink)}
+.lg-err{margin-top:.3rem;font-size:.8rem;color:var(--wine)}
+
+.lg-entrar{width:100%;height:3.05rem;margin-top:.4rem;display:flex;align-items:center;justify-content:center;gap:.6rem;border:0;border-radius:10px;cursor:pointer;
+  background:linear-gradient(180deg,var(--wine),var(--wine-dk));color:#fff;font:inherit;font-weight:600;font-size:.98rem;letter-spacing:.02em;
+  box-shadow:0 6px 16px rgba(117,34,41,.28);transition:transform .12s,box-shadow .12s}
+.lg-entrar:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(117,34,41,.34)}
+.lg-entrar:active{transform:none}
+.lg-entrar i{transition:transform .15s}.lg-entrar:hover i{transform:translateX(3px)}
+
+.lg-links{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.2rem;padding-top:1.1rem;border-top:1px solid var(--border);font-size:.85rem}
+.lg-links a{color:var(--wine);text-decoration:none;font-weight:500}.lg-links a:hover{text-decoration:underline}
+html[data-tema="dark"] .lg-links a,html[data-tema="dark"] .lg-rodape a{color:#eba4aa}
+
+.lg-msg{display:flex;gap:.55rem;align-items:flex-start;padding:.7rem .85rem;border-radius:10px;font-size:.86rem;margin-bottom:1rem;background:var(--gold-soft);color:var(--ink);border:1px solid var(--gold)}
+.lg-msg.error,.lg-msg.danger{background:#f8e3e1;color:#7a1f26;border-color:#e3b7b3}
+.lg-msg.success{background:#e1f0e1;color:#2f4a2f;border-color:#b8d8b8}
+html[data-tema="dark"] .lg-msg.error,html[data-tema="dark"] .lg-msg.danger{background:#3b2126;color:#f3b0b6;border-color:#6a343b}
+html[data-tema="dark"] .lg-msg.success{background:#1f3a2a;color:#a8d8b0;border-color:#2f5a40}
+.lg-msg i{margin-top:.15rem;flex:none}
+
+.lg-rodape{text-align:center;font-size:.76rem;color:var(--ink-soft);line-height:1.7}
+.lg-rodape a{color:var(--wine);text-decoration:none;font-weight:600}.lg-rodape a:hover{text-decoration:underline}
+
+/* ---- ecrãs pequenos ---- */
+@media(max-width:900px){
+  .lg-wrap{grid-template-columns:1fr}
+  .lg-hero-in{padding:1.4rem 1.25rem 1.6rem;gap:1.1rem;max-width:none}
+  .lg-verso{margin:0}.lg-verso .bi-quote{font-size:2.4rem}
+  .lg-verso p{font-size:1.15rem;margin-bottom:.7rem}
+  .lg-hora{display:none}
+  .lg-painel{padding:0 1rem 2rem;margin-top:-1.25rem;position:relative;z-index:2}
+}
+@media(max-width:420px){.lg-card{padding:1.5rem 1.15rem}.lg-marca span{font-size:1.05rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+    </style>
+    <script>try{if(localStorage.getItem('pn-tema')==='dark')document.documentElement.setAttribute('data-tema','dark')}catch(e){}</script>
 </head>
-<body id="login">
-    <div class="header-container">
-        <h2 id="titulo_1"><i class="bi bi-house-fill me-2 "></i>Seja Bem-vindo ao Painel Administrativo da IEL</h2>
-        <p class="current-time" id="hora">Hora actual: <span id="current-time"></span></p>
-        <p class="bible-verse" id="bible-verse"></p>
-    </div>
+<body class="lg">
+<main class="lg-wrap">
 
-    <div class="login-container">
-        <div class="login-card">
-            <h2 id="titulo_2"><i class="bi bi-lock-fill me-2 "></i>Entrar</h2>
+    <!-- Lado esquerdo: identidade da igreja -->
+    <aside class="lg-hero" style="--foto:url('{% static 'webiel/img/3.jpeg' %}')">
+        <div class="lg-hero-in">
+            <a class="lg-marca" href="{% url 'webiel:home' %}">
+                <img src="{% static 'webiel/img/icons/logo.png' %}" alt="Logótipo da Igreja Evangélica do Lubango" width="56" height="56">
+                <span>Igreja Evangélica<br>do Lubango<small>U.I.E.A</small></span>
+            </a>
+
+            <div class="lg-verso">
+                <i class="bi bi-quote" aria-hidden="true"></i>
+                <p id="bible-verse">Confie no Senhor de todo o seu coração e não se apoie no seu próprio entendimento.</p>
+                <span id="bible-ref">Provérbios 3:5</span>
+            </div>
+
+            <p class="lg-hora"><i class="bi bi-clock" aria-hidden="true"></i> <span id="current-time">--:--:--</span> <small>hora de Luanda</small></p>
+        </div>
+    </aside>
+
+    <!-- Lado direito: formulário -->
+    <section class="lg-painel">
+        <div class="lg-card">
+            <div class="lg-topo">
+                <span class="lg-selo"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i></span>
+                <h1>Painel Administrativo</h1>
+                <p>Entre com a sua conta para gerir a secretaria, os membros e o site da igreja.</p>
+            </div>
+
             {% if messages %}
                 {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
+                    <div class="lg-msg {{ message.tags }}" role="alert"><i class="bi bi-info-circle-fill" aria-hidden="true"></i> {{ message }}</div>
                 {% endfor %}
             {% endif %}
-            <form method="post">
+            {% if form.non_field_errors %}
+                <div class="lg-msg error" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Utilizador ou senha incorrectos. Verifique os dados e tente de novo.</div>
+            {% endif %}
+
+            <form method="post" class="lg-form" novalidate>
                 {% csrf_token %}
-                <div class="mb-3">
-                    <label for="{{ form.username.id_for_label }}" class="form-label">Usuário</label>
-                    {{ form.username|add_class:"form-control" }}
-                    {% if form.username.errors %}
-                        <div class="text-danger small">{{ form.username.errors }}</div>
-                    {% endif %}
+                <div class="lg-campo">
+                    <label for="{{ form.username.id_for_label }}">Utilizador</label>
+                    <div class="lg-input">
+                        <i class="bi bi-person" aria-hidden="true"></i>
+                        {{ form.username|add_class:"lg-in"|attr:"autocomplete:username"|attr:"placeholder:O seu utilizador"|attr:"autofocus" }}
+                    </div>
+                    {% for e in form.username.errors %}<div class="lg-err">{{ e }}</div>{% endfor %}
                 </div>
-                <div class="mb-3">
-                    <label for="{{ form.password.id_for_label }}" class="form-label">Senha</label>
-                    {{ form.password|add_class:"form-control" }}
-                    {% if form.password.errors %}
-                        <div class="text-danger small">{{ form.password.errors }}</div>
-                {% endif %}
-            </div>
-                <button type="submit" class="btn btn-primary">Entrar</button>
+
+                <div class="lg-campo">
+                    <label for="{{ form.password.id_for_label }}">Senha</label>
+                    <div class="lg-input">
+                        <i class="bi bi-key" aria-hidden="true"></i>
+                        {{ form.password|add_class:"lg-in"|attr:"autocomplete:current-password"|attr:"placeholder:A sua senha" }}
+                        <button type="button" class="lg-olho" id="lg-olho" aria-label="Mostrar senha" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                    </div>
+                    {% for e in form.password.errors %}<div class="lg-err">{{ e }}</div>{% endfor %}
+                </div>
+
+                <button type="submit" class="lg-entrar"><span>Entrar</span><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
             </form>
-            <div class="text-center mt-2">
-                <a href="{% url 'webiel:home' %}">Voltar à página inicial</a>
+
+            <div class="lg-links">
+                <a href="{% url 'webiel:home' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao site</a>
+                <a href="{% url 'webiel:password_reset' %}">Esqueci a senha</a>
             </div>
         </div>
-    </div>
 
-    <!-- Footer -->
-    <footer class="footer-bottom">
-        <div class="container">
-            <p class="mb-0">
-                Copyright © <script>document.write(new Date().getFullYear());</script> |
-                Todos os Direitos Reservados - IEL | Created by
-                <a id="afonso" href="https://api.whatsapp.com/send?phone=245934038572" target="_blank"
-                   style="color: rgb(185, 71, 71); text-decoration: none;">
-                   <i class="bi bi-heart-fill"></i> Afonso Miqueias
-                </a>
-            </p>
-        </div>
-    </footer>
+        <footer class="lg-rodape">
+            © <script>document.write(new Date().getFullYear());</script> Igreja Evangélica do Lubango · U.I.E.A · Todos os direitos reservados<br>
+            Desenvolvido por
+            <a href="https://api.whatsapp.com/send?phone=245934038572" target="_blank" rel="noopener"><i class="bi bi-heart-fill" aria-hidden="true"></i> Afonso Miqueias</a>
+        </footer>
+    </section>
+</main>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // Exibir e actualizar a hora actual
-        function updateTime() {
-            const now = new Date();
-            const options = {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false,
-                timeZone: 'Africa/Luanda' // Fuso horário de Angola (WAT)
-            };
-            const timeString = now.toLocaleTimeString('pt-BR', options);
-            document.getElementById('current-time').textContent = timeString;
-        }
+<script>
+(function(){
+    // hora de Luanda, a actualizar
+    var el = document.getElementById('current-time');
+    function hora(){ el.textContent = new Date().toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false, timeZone:'Africa/Luanda'}); }
+    hora(); setInterval(hora, 1000);
 
-        // Atualizar a hora a cada segundo
-        updateTime();
-        setInterval(updateTime, 1000);
+    // versículo do dia
+    var versos = [
+        ["Confie no Senhor de todo o seu coração e não se apoie no seu próprio entendimento.", "Provérbios 3:5"],
+        ["O Senhor é o meu pastor; de nada terei falta.", "Salmos 23:1"],
+        ["Tudo posso naquele que me fortalece.", "Filipenses 4:13"],
+        ["Porque Deus amou o mundo de tal maneira que deu o seu Filho unigénito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.", "João 3:16"],
+        ["Se Deus é por nós, quem será contra nós?", "Romanos 8:31"],
+        ["Buscai primeiro o Reino de Deus e a sua justiça, e tudo o mais vos será acrescentado.", "Mateus 6:33"],
+        ["O amor é paciente, o amor é bondoso.", "1 Coríntios 13:4"]
+    ];
+    var hoje = new Date(), dia = Math.floor((hoje - new Date(hoje.getFullYear(), 0, 0)) / 86400000), v = versos[dia % versos.length];
+    document.getElementById('bible-verse').textContent = v[0];
+    document.getElementById('bible-ref').textContent = v[1];
 
-        // Versículos bíblicos
-        const bibleVerses = [
-            { text: "Confie no Senhor de todo o seu coração e não se apoie em seu próprio entendimento. - Provérbios 3:5", reference: "Provérbios 3:5" },
-            { text: "O Senhor é o meu pastor; de nada terei falta. - Salmos 23:1", reference: "Salmos 23:1" },
-            { text: "Tudo posso naquele que me fortalece. - Filipenses 4:13", reference: "Filipenses 4:13" },
-            { text: "Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito para que todo aquele que nele crê não parece ms tenha a vida eterna. - João 3:16", reference: "João 3:16" },
-            { text: "Se Deus é por nós, quem será contra nós? - Romanos 8:31", reference: "Romanos 8:31" },
-            { text: "Buscai primeiro o Reino de Deus, e a sua justiça. - Mateus 6:33", reference: "Mateus 6:33" },
-            { text: "O amor é paciente, o amor é bondoso. - 1 Coríntios 13:4", reference: "1 Coríntios 13:4" }
-        ];
-
-        // Selecionar versículo com base no dia atual
-        function displayBibleVerse() {
-            const today = new Date();
-            const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
-            const verseIndex = dayOfYear % bibleVerses.length;
-            const selectedVerse = bibleVerses[verseIndex];
-            document.getElementById('bible-verse').textContent = `"${selectedVerse.text}"`;
-        }
-
-        // Exibir o versículo ao carregar a página
-        displayBibleVerse();
-    </script>
+    // mostrar / esconder a senha
+    var olho = document.getElementById('lg-olho'), campo = document.querySelector('input[type=password]');
+    if (olho && campo) olho.addEventListener('click', function(){
+        var ver = campo.type === 'password';
+        campo.type = ver ? 'text' : 'password';
+        olho.setAttribute('aria-pressed', ver); olho.setAttribute('aria-label', ver ? 'Esconder senha' : 'Mostrar senha');
+        olho.firstElementChild.className = ver ? 'bi bi-eye-slash' : 'bi bi-eye';
+        campo.focus();
+    });
+})();
+</script>
 </body>
 </html>

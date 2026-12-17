@@ -1,0 +1,49 @@
+{% extends 'webiel/pages/painel_base.html' %}
+{% block titulo %}Dedicação de Crianças{% endblock %}
+{% block conteudo %}
+<div class="pn-page">
+  <div>
+    <h2>Dedicação de Crianças</h2>
+    <p>Inscrições recebidas pelo site. Confirme a data da cerimónia e contacte as famílias.</p>
+  </div>
+  <div class="pn-actions"><a href="{% url 'webiel:dedicacao' %}" target="_blank" class="pn-btn"><i class="bi bi-box-arrow-up-right"></i> Ver formulário no site</a></div>
+</div>
+
+<nav class="pn-tabs" aria-label="Estado">
+  <a href="{% url 'webiel:dedicacoes' %}" class="{% if not estado %}on{% endif %}">Todas <b>{{ total }}</b></a>
+  {% for s in estados %}<a href="?estado={{ s.chave }}" class="{% if estado == s.chave %}on{% endif %}">{{ s.nome }} <b>{{ s.n }}</b></a>{% endfor %}
+</nav>
+
+<section class="pn-card">
+  {% if itens %}
+  <div class="pn-table-wrap">
+    <table class="pn-table">
+      <thead><tr><th>Criança</th><th>Pais / contacto</th><th>Estado</th><th>Cerimónia</th><th></th></tr></thead>
+      <tbody>
+      {% for d in itens %}
+        <tr>
+          <td data-l="Criança"><strong>{{ d.nome_crianca }}</strong><br><small style="color:var(--ink-soft)">{{ d.get_genero_display|default:d.genero }} · nasc. {{ d.data_nascimento|date:"d/m/Y" }}</small></td>
+          <td data-l="Pais">{{ d.pai }}{% if d.pai and d.mae %} e {% endif %}{{ d.mae }}<br>
+            <small style="color:var(--ink-soft)">{{ d.responsavel }} · {{ d.telefone }}{% if d.email %} · {{ d.email }}{% endif %}</small>
+            {% if d.pais_membros == 'Não' %}<br><span class="pn-tag">Pais não membros</span>{% endif %}
+            {% if d.observacoes %}<br><small style="color:var(--ink-soft)">“{{ d.observacoes|truncatechars:90 }}”</small>{% endif %}</td>
+          <td data-l="Estado"><span class="pn-tag {% if d.estado == 'confirmada' or d.estado == 'realizada' %}ok{% endif %}">{{ d.get_estado_display }}</span><br><small style="color:var(--ink-soft)">{{ d.created_at|date:"d/m/Y" }}</small></td>
+          <td data-l="Cerimónia">
+            <form method="post" action="{% url 'webiel:dedicacao_acao' d.pk %}" class="pn-form" style="display:grid;grid-template-columns:1fr;gap:.35rem;min-width:11rem">{% csrf_token %}
+              <input type="date" name="data_cerimonia" value="{{ d.data_cerimonia|date:'Y-m-d' }}" aria-label="Data da cerimónia">
+              <select name="estado" aria-label="Estado">{% for v, l in d.ESTADOS %}<option value="{{ v }}" {% if d.estado == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+              <button class="pn-btn sm primary" type="submit">Guardar</button>
+            </form>
+          </td>
+          <td>
+            {% if d.wa %}<a class="pn-btn sm" href="{{ d.wa }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>{% endif %}
+            <form class="pn-inline" method="post" action="{% url 'webiel:dedicacao_acao' d.pk %}" onsubmit="return confirm('Apagar esta inscrição?')">{% csrf_token %}<input type="hidden" name="apagar" value="1"><button class="pn-btn sm danger" type="submit">Apagar</button></form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="pn-vazio"><i class="bi bi-info-circle"></i> Ainda não há inscrições{% if estado %} neste estado{% endif %}.</p>{% endif %}
+</section>
+{% endblock %}

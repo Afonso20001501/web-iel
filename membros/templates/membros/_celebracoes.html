@@ -1,0 +1,31 @@
+{% if not lista %}<div class="vazio">Nenhuma celebração neste mês.</div>{% else %}
+<ul style="list-style:none;margin:0;padding:0;display:grid;gap:.75rem">
+{% for x in lista %}
+  <li class="card pad">
+    <div style="display:flex;gap:.75rem;align-items:flex-start">
+      {% if x.c.membro.foto %}<img class="avatar lg" src="{{ x.c.membro.foto.url }}" alt="Fotografia de {{ x.c.membro.nome }}">{% else %}<span class="avatar lg">{{ x.iniciais }}</span>{% endif %}
+      <div style="min-width:0;flex:1">
+        <p style="margin:0;font-weight:500">{{ x.titulo }}</p>
+        <p class="muted" style="margin:0;font-size:.75rem">Dia {{ x.c.dia }} · {{ x.ctx.igreja }}{% if x.ctx.pastor %} · Pastor {{ x.ctx.pastor }}{% endif %}</p>
+      </div>
+    </div>
+    <pre class="msg-pastoral">{{ x.mensagem }}</pre>
+    <div class="acoes">
+      <a class="btn btn-primary btn-sm" href="{{ x.whatsapp }}" target="_blank" rel="noreferrer">WhatsApp</a>
+      <a class="btn btn-outline btn-sm" href="{{ x.email }}">E-mail</a>
+      <a class="btn btn-outline btn-sm" href="{{ x.calendario }}" target="_blank" rel="noreferrer">Google Calendar</a>
+      <button type="button" class="btn btn-ghost btn-sm" data-copiar>Copiar</button>
+    </div>
+  </li>
+{% endfor %}
+</ul>
+<script>
+document.querySelectorAll('[data-copiar]').forEach(function(b){
+  if (b.dataset.pronto) return; b.dataset.pronto = 1;
+  b.addEventListener('click', function(){
+    var t = b.closest('li').querySelector('pre').textContent;
+    navigator.clipboard.writeText(t).then(function(){ b.textContent = 'Copiado'; setTimeout(function(){ b.textContent='Copiar'; }, 1500); });
+  });
+});
+</script>
+{% endif %}

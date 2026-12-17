@@ -1,0 +1,10 @@
+{% load static %}<!doctype html>
+<html lang="pt"><head><meta charset="utf-8"><title>Ficha — {{ membro.nome }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'membros/ficha.css' %}">
+<style>body{margin:0;background:#faf7f1}.barra{max-width:820px;margin:1rem auto;padding:0 1rem;font-family:sans-serif}@media print{.barra{display:none}body{background:#fff}}</style>
+</head><body>
+<div class="barra"><button onclick="window.print()" style="padding:.5rem 1rem;cursor:pointer">Imprimir / PDF</button></div>
+{% include 'membros/_ficha.html' %}
+<script>if(location.search.indexOf('auto')>-1)window.addEventListener('load',function(){window.print()})</script>
+</body></html>

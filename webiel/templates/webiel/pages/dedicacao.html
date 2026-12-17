@@ -1,0 +1,66 @@
+{% extends "global/base.html" %}
+{% block title %} Dedicação de Crianças {% endblock title %}
+{% block content %}
+<section id="about_page" class="about_page bg-cover">
+  <div class="container">
+    <div class="col-ms-12 text-center mt-6 my-5">
+      <h1 data-aos="fade-up" class="text-white pt-4">DEDICAÇÃO DE CRIANÇAS</h1>
+      <div class="divider"></div>
+      <p class="about_text text-white" data-aos="fade-up" style="font-weight:400;font-size:12pt">
+        “Deixai vir a mim os pequeninos, e não os impeçais, porque dos tais é o reino de Deus.” — Marcos 10:14
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="py-5" id="dedicacao">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        {% if enviado %}
+          <div class="alert alert-success" role="status"><i class="bx bx-check-circle"></i> A inscrição foi enviada. A secretaria vai contactá-lo para confirmar a data da cerimónia. Deus abençoe a sua família!</div>
+        {% endif %}
+        {% for message in messages %}<div class="alert alert-danger">{{ message }}</div>{% endfor %}
+        {% if form.errors %}<div class="alert alert-danger">Verifique os campos assinalados e envie de novo.</div>{% endif %}
+
+        <div id="contact" class="contat-content-form">
+          <form action="" class="row p-lg-4 gy-4 mb-0 mt-3" method="post" novalidate>
+            {% csrf_token %}
+            <div style="position:absolute;left:-9999px" aria-hidden="true">{{ form.website }}</div>
+            <div class="section-heading">
+              <h3 class="mb-2">Inscrição para a Dedicação de Crianças</h3>
+              <p class="mb-0">Os pais apresentam o filho a Deus perante a igreja. Preencha os dados da criança e dos responsáveis; a secretaria entrará em contacto com a data da cerimónia.</p>
+            </div>
+            <div class="col-lg-12"><div class="border-top border-primary w-40 mx-auto"></div></div>
+
+            <div class="col-12"><h6 class="fw-bold mb-0" style="color:#26599D">Dados da criança</h6></div>
+            <div class="col-lg-6">{{ form.nome_crianca }}{% for e in form.nome_crianca.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            <div class="col-lg-3" title="Data de nascimento">{{ form.data_nascimento }}{% for e in form.data_nascimento.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            <div class="col-lg-3">{{ form.genero }}{% for e in form.genero.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            <div class="col-lg-12">{{ form.local_nascimento }}</div>
+
+            <div class="col-12"><h6 class="fw-bold mb-0 mt-2" style="color:#26599D">Pais</h6></div>
+            <div class="col-lg-6">{{ form.pai }}</div>
+            <div class="col-lg-6">{{ form.mae }}{% for e in form.mae.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            <div class="col-lg-4"><label class="form-label small text-muted mb-1">{{ form.pais_membros.label }}</label>{{ form.pais_membros }}</div>
+            <div class="col-lg-8"><label class="form-label small text-muted mb-1">&nbsp;</label>{{ form.igreja_origem }}</div>
+
+            <div class="col-12"><h6 class="fw-bold mb-0 mt-2" style="color:#26599D">Contacto</h6></div>
+            <div class="col-lg-4">{{ form.responsavel }}{% for e in form.responsavel.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            <div class="col-lg-4">{{ form.telefone }}{% for e in form.telefone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            <div class="col-lg-4">{{ form.email }}{% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+            <div class="col-lg-12">{{ form.morada }}</div>
+            <div class="col-lg-12 mb-3">
+              <textarea name="observacoes" rows="4" class="form-control" placeholder="Observações (opcional)">{{ form.observacoes.value|default:'' }}</textarea>
+            </div>
+            <div class="col-12">
+              <p class="text-muted small mb-3">Os dados são vistos apenas pela secretaria da igreja.</p>
+              <button type="submit" name="enviar" class="btn btn-brand">Enviar inscrição</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock content %}

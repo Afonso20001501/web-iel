@@ -1,900 +1,229 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Pedidos de Cartas Pendentes</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Painel de Gestão — Igreja Evangélica do Lubango</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="{% static 'webiel/img/icons/logo.png' %}"/>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="{% static 'webiel/css/style_admin.css' %}">
-   
+    <link rel="stylesheet" href="{% static 'webiel/css/painel.css' %}?v=3">
 </head>
 <body>
-    {% csrf_token %}
-    <!-- Loading Overlay -->
-    <div class="loading-overlay" id="loadingOverlay">
-        <div class="loading-spinner"></div>
+{% include 'webiel/partials/admin_header.html' %}
+
+<main class="pn-wrap">
+
+  <!-- Cabeçalho da página -->
+  <div class="pn-page">
+    <div>
+      <h2>Painel de Gestão</h2>
+      <p>{{ hoje_extenso|capfirst }} · Bem-vindo, <strong>{{ user.get_full_name|default:user.username }}</strong></p>
+    </div>
+    <div class="pn-actions">
+      {% if membros %}<a href="{% url 'membros:criar' %}" class="pn-btn primary"><i class="bi bi-person-plus"></i> Nova ficha</a>{% endif %}
+      <a href="{% url 'webiel:cartas_pendentes' %}" class="pn-btn"><i class="bi bi-envelope-paper"></i> Cartas pendentes</a>
+      <a href="{% url 'webiel:publicacao_criar' %}" class="pn-btn"><i class="bi bi-pencil-square"></i> Nova publicação</a>
+      <a href="{% url 'webiel:conteudo' %}" class="pn-btn"><i class="bi bi-grid-1x2"></i> Conteúdo do Site</a>
+    </div>
+  </div>
+
+  <!-- 1. Requer atenção -->
+  <section class="pn-card pn-attn" aria-labelledby="t-atencao">
+    <div class="pn-card-h"><h3 id="t-atencao"><small>PRIORIDADES</small>Requer a sua atenção</h3></div>
+    {% if fila_atencao %}
+    <ul class="pn-attn-list">
+      {% for i in fila_atencao %}
+      <li><a href="{{ i.url }}" class="{% if i.urgente %}urgente{% endif %}">
+        <i class="bi {{ i.icone }}"></i><span class="n">{{ i.n }}</span><span class="t">{{ i.texto }}</span><i class="bi bi-chevron-right seta"></i>
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="pn-vazio"><i class="bi bi-check2-circle"></i> Tudo em dia. Não há pendências neste momento.</p>
+    {% endif %}
+  </section>
+
+  <!-- 2. Indicadores --> 
+  {% if membros %}
+  <div class="pn-sec"><h3><small>MEMBROS</small>Comunidade</h3><a class="pn-link" href="{% url 'membros:lista' %}">Ver fichas →</a></div>
+  <div class="pn-kpis">
+    <a class="pn-kpi" href="{% url 'membros:lista' %}"><small>Fichas registadas</small><strong>{{ membros.total }}</strong><em>{{ membros.aprovados }} aprovadas</em></a>
+    <a class="pn-kpi {% if membros.pendentes %}alerta{% endif %}" href="{% url 'membros:administracao' %}"><small>Fichas por aprovar</small><strong>{{ membros.pendentes }}</strong><em>aguardam o administrador</em></a>
+    <a class="pn-kpi" href="{% url 'membros:lista' %}"><small>Novas fichas (30 dias)</small><strong>{{ membros.novos_30d }}</strong><em>registadas no último mês</em></a>
+    <a class="pn-kpi {% if membros.pedidos_novos %}alerta{% endif %}" href="{% url 'membros:pedidos' %}"><small>Pedidos de oração</small><strong>{{ membros.pedidos_novos }}</strong><em>por tratar · {{ membros.pedidos_em_curso }} em curso</em></a>
+  </div>
+  {% endif %}
+
+  <div class="pn-sec"><h3><small>SECRETARIA</small>Cartas e documentos</h3><a class="pn-link" href="{% url 'webiel:cartas_pendentes' %}">Gerir cartas →</a></div>
+  <div class="pn-kpis c5">
+    <a class="pn-kpi {% if secretaria.cartas_pendentes %}alerta{% endif %}" href="{% url 'webiel:cartas_pendentes' %}"><small>Cartas pendentes</small><strong>{{ secretaria.cartas_pendentes }}</strong><em>por elaborar</em></a>
+    <a class="pn-kpi" href="{% url 'webiel:cartas_feitas' %}"><small>Cartas concluídas</small><strong>{{ secretaria.cartas_feitas }}</strong><em>{{ secretaria.cartas_feitas_30d }} nos últimos 30 dias</em></a>
+    <a class="pn-kpi" href="{% url 'webiel:cartas_recebidas' %}"><small>Cartas recebidas</small><strong>{{ secretaria.cartas_recebidas }}</strong><em>registo de entrada</em></a>
+    <a class="pn-kpi" href="{% url 'webiel:nubentes' %}"><small>Nubentes</small><strong>{{ secretaria.nubentes }}</strong><em>processos de casamento</em></a>
+    <a class="pn-kpi {% if secretaria.dedicacoes_novas %}alerta{% endif %}" href="{% url 'webiel:dedicacoes' %}"><small>Dedicação de crianças</small><strong>{{ secretaria.dedicacoes_novas }}</strong><em>por confirmar · {{ secretaria.dedicacoes_total }} no total</em></a>
+  </div>
+
+  <!-- Situação das cartas -->
+  <section class="pc" aria-labelledby="pc-t">
+    <header class="pc-h">
+      <div><small>SITUAÇÃO DAS CARTAS</small><h3 id="pc-t">Pedidos de cartas em números</h3></div>
+      <a class="pn-btn sm" href="{% url 'webiel:cartas_pendentes' %}"><i class="bi bi-envelope-paper"></i> Gerir cartas</a>
+    </header>
+
+    {% if secretaria.cartas_total %}
+    <div class="pc-body">
+      <!-- anel -->
+      <div class="pc-ring">
+        <div class="pn-donut" style="background:{{ secretaria.anel_cartas }};--tam:9.5rem" role="img" aria-label="{{ secretaria.taxa_conclusao }}% das cartas concluídas"><b><span>{{ secretaria.taxa_conclusao }}%<em>concluídas</em></span></b></div>
+        <p class="pc-total"><strong>{{ secretaria.cartas_total }}</strong> cartas pedidas no total</p>
+      </div>
+
+      <!-- indicadores -->
+      <div class="pc-tiles">
+        <a class="pc-tile t-red" href="{% url 'webiel:cartas_pendentes' %}"><i class="bi bi-hourglass-split"></i><span>Pendentes</span><strong>{{ secretaria.cartas_pendentes }}</strong></a>
+        <a class="pc-tile t-green" href="{% url 'webiel:cartas_feitas' %}"><i class="bi bi-check2-circle"></i><span>Concluídas</span><strong>{{ secretaria.cartas_feitas }}</strong></a>
+        <a class="pc-tile t-amber" href="{% url 'webiel:cartas_pendentes' %}"><i class="bi bi-exclamation-triangle"></i><span>Há mais de 7 dias</span><strong>{{ secretaria.cartas_atrasadas }}</strong></a>
+        <div class="pc-tile t-blue"><i class="bi bi-stopwatch"></i><span>Tempo médio</span><strong>{% if secretaria.tempo_medio_dias is not None %}{{ secretaria.tempo_medio_dias }}<small> dias</small>{% else %}—{% endif %}</strong></div>
+      </div>
+
+      <!-- evolução -->
+      <div class="pc-chart">
+        <div class="pc-chart-h"><b>Evolução mensal</b>
+          <span class="pn-key"><i style="background:#3d62a8"></i> Pedidas <i style="background:#4f8a5b"></i> Concluídas</span></div>
+        <div class="pc-plot" role="img" aria-label="Cartas pedidas e concluídas nos últimos 6 meses">
+          <span class="pc-max">{{ secretaria.evolucao_max }}</span><span class="pc-zero">0</span>
+          {% for c in secretaria.evolucao_cartas %}
+          <div class="pc-col">
+            <div class="pc-bars">
+              <span class="bar b1" style="height:{{ c.h1 }}%" title="Pedidas: {{ c.pedidas }}">{% if c.pedidas %}<i>{{ c.pedidas }}</i>{% endif %}</span>
+              <span class="bar b2" style="height:{{ c.h2 }}%" title="Concluídas: {{ c.feitas }}">{% if c.feitas %}<i>{{ c.feitas }}</i>{% endif %}</span>
+            </div>
+            <span class="pc-lbl">{{ c.rotulo }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
     </div>
 
-    <button class="menu-toggle" id="menuToggle" aria-label="Alternar menu lateral">
-        <i class="bi bi-list"></i>
-    </button>
-
-    <div class="sidebar" id="sidebar">
-        <h4 class="text-center mb-4">Menu</h4>
-        <a href="{% url 'webiel:dashboard' %}" class="active"><i class="bi bi-envelope me-2"></i> Cartas</a>
-        <a href="{% url 'webiel:cartas_recebidas' %}"><i class="bi bi-check-circle-fill me-2"></i> Cartas Recebidas</a>
-        <a href="{% url 'webiel:publicacao_criar' %}"><i class="bi bi-pencil-square me-2"></i> Cria Publicação</a>
-        <a href="{% url 'webiel:criar_foto' %}"><i class="bi bi-camera me-2"></i> Upload de Fotos</a>
-        <a href="{% url 'webiel:nubentes' %}"><i class="bi bi-people-fill me-2"></i> Nubentes</a>
-        <a href="{% url 'webiel:banco_de_alimentacao' %}"><i class="bi bi-database-fill me-2"></i> Banco de Alimentação</a>
-        <a href="{% url 'webiel:mensagens_newsletter' %}"><i class="bi bi-envelope-paper me-2"></i> Mensagens e Newsletter</a>
-        <a href="{% url 'webiel:inscricoes' %}"><i class="bi bi-check-circle-fill me-2"></i> Inscrições Feitas</a>
-        <div class="footer-bottom text-center">
-            <p class="mb-0">
-                Copyright © <script>document.write(new Date().getFullYear());</script> |
-                Todos os Direitos Reservados - IEL | Created by
-                <a id="afonso" href="https://api.whatsapp.com/send?phone=245934038572" target="_blank"
-                style="color: #fff; text-decoration: none;">
-                    <i class="bi bi-heart-fill"></i> Afonso Miqueias
-                </a>
-            </p>
-        </div>
+    <!-- por tipo -->
+    <div class="pc-tipos">
+      <div class="pc-chart-h"><b>Situação por tipo de carta</b>
+        <span class="pn-key"><i style="background:#b5434c"></i> Pendentes <i style="background:#4f8a5b"></i> Concluídas</span></div>
+      {% for t in secretaria.situacao_por_tipo %}
+      <div class="pc-tipo">
+        <span class="n">{{ t.tipo }}</span>
+        <span class="stack" role="img" aria-label="{{ t.pend }} pendentes e {{ t.feitas }} concluídas">
+          {% if t.pend %}<span class="p" style="flex:{{ t.pend }}">{{ t.pend }}</span>{% endif %}{% if t.feitas %}<span class="f" style="flex:{{ t.feitas }}">{{ t.feitas }}</span>{% endif %}
+        </span>
+        <span class="tot">{{ t.total }} no total</span>
+      </div>
+      {% endfor %}
     </div>
+    {% else %}
+    <p class="pn-vazio" style="padding:1rem 1.25rem"><i class="bi bi-info-circle"></i> Ainda não há pedidos de cartas.</p>
+    {% endif %}
+  </section>
 
-    <div class="content">
-        <div class="container mt-5 mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="text-primary">Painel de Pedidos de Cartas Pendentes</h2>
-                <div>
-                    <p class="text-muted mb-0">
-                        Bem-vindo, <strong>{{ user.username }}</strong> |
-                        <a href="{% url 'webiel:cartas_feitas' %}" class="btn btn-sm btn-brand">Ver Cartas Concluídas</a>
-                        <a href="{% url 'webiel:logout' %}" class="btn btn-sm btn-outline-danger">Sair</a>
-                    </p>
-                </div>
-            </div>
+  <div class="pn-sec"><h3><small>ACTIVIDADES</small>Inscrições e acção social</h3><a class="pn-link" href="{% url 'webiel:inscricoes' %}">Ver inscrições →</a></div>
+  <div class="pn-kpis">
+    <a class="pn-kpi" href="{% url 'webiel:inscricoes' %}"><small>Inscrições</small><strong>{{ actividades.inscricoes }}</strong><em>{{ actividades.novas_30d }} nos últimos 30 dias</em></a>
+    <a class="pn-kpi" href="{% url 'webiel:inscricoes' %}"><small>Pagamentos concluídos</small><strong>{{ actividades.pagas }}</strong><em>{{ actividades.por_pagar }} em aberto</em></a>
+    <a class="pn-kpi" href="{% url 'webiel:inscricoes' %}"><small>Valor arrecadado</small><strong>{{ actividades.arrecadado|floatformat:"0" }}<span class="un"> Kz</span></strong><em>inscrições pagas</em></a>
+    <a class="pn-kpi" href="{% url 'webiel:banco_de_alimentacao' %}"><small>Banco de alimentação</small><strong>{{ actividades.banco }}</strong><em>{{ actividades.banco_30d }} nos últimos 30 dias</em></a>
+  </div>
 
-            <div class="toast-container">
-                <div id="successToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-                    <div class="toast-header bg-success text-white">
-                        <strong class="me-auto">Sucesso</strong>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
-                    </div>
-                    <div class="toast-body" id="successToastMessage"></div>
-                </div>
-                <div id="errorToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-                    <div class="toast-header bg-danger text-white">
-                        <strong class="me-auto">Erro</strong>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
-                    </div>
-                    <div class="toast-body" id="errorToastMessage"></div>
-                </div>
-            </div>
+  <div class="pn-sec"><h3><small>SITE</small>Comunicação</h3><a class="pn-link" href="{% url 'webiel:mensagens_newsletter' %}">Ver mensagens →</a></div>
+  <div class="pn-kpis">
+    <a class="pn-kpi {% if site.mensagens_7d %}alerta{% endif %}" href="{% url 'webiel:mensagens_newsletter' %}"><small>Mensagens do site</small><strong>{{ site.mensagens }}</strong><em>{{ site.mensagens_7d }} nos últimos 7 dias</em></a>
+    <a class="pn-kpi" href="{% url 'webiel:mensagens_newsletter' %}"><small>Subscritores da newsletter</small><strong>{{ site.newsletter }}</strong><em>e-mails registados</em></a>
+    <a class="pn-kpi" href="{% url 'webiel:publicacoes' %}"><small>Publicações no ar</small><strong>{{ site.publicacoes }}</strong><em>{{ site.rascunhos }} oculta{{ site.rascunhos|pluralize }}</em></a>
+    <a class="pn-kpi" href="{% url 'webiel:criar_foto' %}"><small>Galeria</small><strong><i class="bi bi-images"></i></strong><em>carregar novas fotos</em></a>
+  </div>
 
-            <div class="filter-section">
-                <h3>Filtros</h3>
-                <form id="filterForm">
-                    <div class="row g-3">
-                        <div class="col-md-3">
-                            <label for="searchInput" class="form-label">Pesquisar</label>
-                            <input type="text" id="searchInput" name="search" class="form-control" placeholder="Nome, email ou referência" value="{{ search }}">
-                        </div>
-                        <div class="col-md-3">
-                            <label for="referenciaFilter" class="form-label">Referência</label>
-                            <input type="text" id="referenciaFilter" name="referencia" class="form-control" placeholder="Ex.: REC2026-001" value="{{ referencia }}">
-                        </div>
-                        <div class="col-md-3">
-                            <label for="tipoFilter" class="form-label">Tipo de Carta</label>
-                            <select id="tipoFilter" name="tipo" class="form-select">
-                                <option value="">Todos os Tipos</option>
-                                {% for tipo in tipos_carta %}
-                                <option value="{{ tipo }}" {% if tipo == tipo_carta %}selected{% endif %}>{{ tipo }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <label for="dataFilter" class="form-label">Data de Solicitação</label>
-                            <input type="date" id="dataFilter" name="data" class="form-control" value="{{ data }}">
-                        </div>
-                        <div class="col-md-3 d-flex align-items-end gap-2">
-                            <button type="submit" class="btn btn-brand w-100">Filtrar</button>
-                            <button type="button" id="clearFilters" class="btn btn-secondary w-100">Limpar</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
+  <!-- 3. Análise -->
+  <div class="pn-sec"><h3><small>ANÁLISE</small>Visão geral</h3></div>
+  <div class="pn-cols">
+    {% if membros %}
+    <section class="pn-card">
+      <div class="pn-card-h"><h3>Fichas registadas por mês</h3><span>últimos 6 meses</span></div>
+      <div class="pn-bars-v" role="img" aria-label="Fichas registadas por mês">
+        {% for c in membros.por_mes %}<div class="col"><span class="v">{{ c.n }}</span><span class="b" style="height:{{ c.altura }}%"></span><span class="r">{{ c.rotulo }}</span></div>{% endfor %}
+      </div>
+    </section>
+    <section class="pn-card">
+      <div class="pn-card-h"><h3>Perfil dos membros</h3><span>fichas aprovadas</span></div>
+      <h4 class="pn-sub">Género</h4>
+      {% for b in membros.por_genero %}<div class="pn-bar"><span class="l">{{ b.rotulo }}</span><span class="t"><span style="width:{{ b.larg }}%"></span></span><span class="v">{{ b.n }} <small>({{ b.pct }}%)</small></span></div>{% empty %}<p class="pn-vazio">Sem dados.</p>{% endfor %}
+      <h4 class="pn-sub">Estado civil</h4>
+      {% for b in membros.por_estado_civil %}<div class="pn-bar"><span class="l">{{ b.rotulo }}</span><span class="t"><span style="width:{{ b.larg }}%"></span></span><span class="v">{{ b.n }} <small>({{ b.pct }}%)</small></span></div>{% empty %}<p class="pn-vazio">Sem dados.</p>{% endfor %}
+    </section>
+    {% endif %}
+    <section class="pn-card">
+      <div class="pn-card-h"><h3>Cartas pendentes por tipo</h3><span>{{ secretaria.cartas_pendentes }} no total</span></div>
+      {% for b in secretaria.por_tipo %}<div class="pn-bar"><span class="l">{{ b.rotulo }}</span><span class="t"><span style="width:{{ b.larg }}%"></span></span><span class="v">{{ b.n }}</span></div>{% empty %}<p class="pn-vazio"><i class="bi bi-check2-circle"></i> Sem cartas pendentes.</p>{% endfor %}
+    </section>
+    <section class="pn-card">
+      <div class="pn-card-h"><h3>Inscrições por actividade</h3><span>top 6</span></div>
+      {% for b in actividades.por_actividade %}<div class="pn-bar"><span class="l">{{ b.rotulo }}</span><span class="t"><span style="width:{{ b.larg }}%"></span></span><span class="v">{{ b.n }}</span></div>{% empty %}<p class="pn-vazio">Ainda sem inscrições.</p>{% endfor %}
+    </section>
+  </div>
 
-            <div class="filter-toggle">
-                <label for="dashboard-view">Visualizar Estatísticas:</label>
-                <button class="view-toggle-btn active" data-view="tipo">Por Tipo</button>
-                <button class="view-toggle-btn" data-view="data">Por Data</button>
-            </div>
+  <!-- 4. Actividade recente -->
+  <div class="pn-sec"><h3><small>ACTIVIDADE</small>O que aconteceu recentemente</h3></div>
+  <div class="pn-cols">
+    {% if membros %}
+    <section class="pn-card">
+      <div class="pn-card-h"><h3>Aniversários — próximos 7 dias</h3><a class="pn-link" href="{% url 'membros:aniversarios' %}">Ver mês →</a></div>
+      <ul class="pn-list">
+        {% for a in membros.aniversarios_semana %}<li><span class="av">{{ a.membro.nome|slice:":1" }}</span><span class="tx"><b>{{ a.membro.nome }}</b><small>{{ a.data|date:"d/m" }}{% if a.hoje %} · <strong class="hoje">hoje</strong>{% endif %}</small></span></li>
+        {% empty %}<li class="pn-vazio">Sem aniversários nos próximos 7 dias.</li>{% endfor %}
+      </ul>
+    </section>
+    <section class="pn-card">
+      <div class="pn-card-h"><h3>Últimos pedidos de oração</h3><a class="pn-link" href="{% url 'membros:pedidos' %}">Caixa de entrada →</a></div>
+      <ul class="pn-list">
+        {% for p in membros.ultimos_pedidos %}<li><span class="av"><i class="bi bi-heart"></i></span><span class="tx"><b>{{ p.assunto|default:p.get_tipo_display }}</b><small>{{ p.nome|default:"Anónimo" }} · {{ p.created_at|date:"d/m/Y" }}</small></span>{% if p.estado == 'pendente' %}<span class="pn-tag">Novo</span>{% endif %}</li>
+        {% empty %}<li class="pn-vazio">Ainda não há pedidos.</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    <section class="pn-card pn-wide">
+      <div class="pn-card-h"><h3>Cartas por elaborar</h3><a class="pn-link" href="{% url 'webiel:cartas_pendentes' %}">Ver todas →</a></div>
+      {% if secretaria.ultimas %}
+      <div class="pn-table-wrap"><table class="pn-table">
+        <thead><tr><th>Referência</th><th>Nome</th><th>Tipo</th><th>Destino</th><th>Pedida em</th></tr></thead>
+        <tbody>{% for c in secretaria.ultimas %}<tr>
+          <td data-l="Referência"><b>{{ c.referencia|default:"—" }}</b></td><td data-l="Nome">{{ c.nome }}</td><td data-l="Tipo">{{ c.tipo_carta }}</td>
+          <td data-l="Destino">{{ c.destino }}</td><td data-l="Pedida em">{{ c.data_solicitacao|date:"d/m/Y H:i" }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="pn-vazio"><i class="bi bi-check2-circle"></i> Não há cartas pendentes.</p>{% endif %}
+    </section>
+    <section class="pn-card pn-wide">
+      <div class="pn-card-h"><h3>Últimas inscrições</h3><a class="pn-link" href="{% url 'webiel:inscricoes' %}">Ver todas →</a></div>
+      {% if actividades.ultimas %}
+      <div class="pn-table-wrap"><table class="pn-table">
+        <thead><tr><th>Participante</th><th>Actividade</th><th>Total</th><th>Estado</th><th>Data</th></tr></thead>
+        <tbody>{% for i in actividades.ultimas %}<tr>
+          <td data-l="Participante"><b>{{ i.nome_completo }}</b></td><td data-l="Actividade">{{ i.atividade.nome }}</td>
+          <td data-l="Total">{{ i.total|default:0|floatformat:"0" }} Kz</td>
+          <td data-l="Estado">{% if i.pago %}<span class="pn-tag ok">Pago</span>{% else %}<span class="pn-tag">Em aberto</span>{% endif %}</td>
+          <td data-l="Data">{{ i.data_criacao|date:"d/m/Y" }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="pn-vazio">Ainda não há inscrições.</p>{% endif %}
+    </section>
+    <section class="pn-card pn-wide">
+      <div class="pn-card-h"><h3>Últimas mensagens do site</h3><a class="pn-link" href="{% url 'webiel:mensagens_newsletter' %}">Ver todas →</a></div>
+      <ul class="pn-list">
+        {% for m in site.ultimas_mensagens %}<li><span class="av"><i class="bi bi-chat-dots"></i></span><span class="tx"><b>{{ m.nome }}</b><small>{{ m.mensagem|truncatechars:110 }}</small></span><span class="dt">{{ m.created_at|date:"d/m/Y" }}</span></li>
+        {% empty %}<li class="pn-vazio">Sem mensagens.</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
 
-            <div class="dashboard-summary">
-                <div class="summary-card" id="total-pendentes-card">
-                    <h4>Cartas Pendentes</h4>
-                    <p id="total-pendentes" data-value="{{ total_pendentes }}">{{ total_pendentes }}</p>
-                    <span class="tooltip-text">Número de cartas aguardando conclusão</span>
-                </div>
-                <div class="summary-card" id="total-feitas-card">
-                    <h4>Cartas Concluídas</h4>
-                    <p id="total-feitas" data-value="{{ total_feitas }}">{{ total_feitas }}</p>
-                    <span class="tooltip-text">Número de cartas concluídas</span>
-                </div>
-                <div class="summary-card" id="total-geral-card">
-                    <h4>Total de Cartas</h4>
-                    <p id="total-geral" data-value="{{ total_geral }}">{{ total_geral }}</p>
-                    <span class="tooltip-text">Total de cartas registradas</span>
-                </div>
-            </div>
-
-            <div class="chart-container">
-                <h3>Estatísticas de Cartas Pendentes</h3>
-                <div class="loader" id="chart-loader"></div>
-                <canvas id="cartaChart" width="400" height="200"></canvas>
-            </div>
-
-            <div class="table-section" id="table-section">
-                <div id="no-data-message" class="alert alert-warning rounded shadow-sm" style="display: {% if not cartas %}block{% else %}none{% endif %};">Nenhum pedido de carta pendente encontrado.</div>
-                <div class="table-responsive" style="display: {% if cartas %}block{% else %}none{% endif %}">
-                    <table class="table table-hover align-middle" id="cartasTable">
-                        <thead>
-                            <tr>
-                                <th>Referência</th>
-                                <th>Nome</th>
-                                <th>Email</th>
-                                <th>Destino</th>
-                                <th>Objetivo</th>
-                                <th>Tipo</th>
-                                <th>Telefone</th>
-                                <th>Data Solicitação</th>
-                                <th style="width: 150px;">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for carta in cartas %}
-                            <tr data-carta-id="{{ carta.id }}">
-                                <td>{{ carta.referencia }}</td>
-                                <td>{{ carta.nome }}</td>
-                                <td>{{ carta.email }}</td>
-                                <td>{{ carta.destino }}</td>
-                                <td>{{ carta.objectivo }}</td>
-                                <td>{{ carta.tipo_carta }}</td>
-                                <td>{{ carta.telefone }}</td>
-                                <td>{{ carta.data_solicitacao|date:"d/m/Y H:i" }}</td>
-                                <td>
-                                    <div class="actions-container">
-                                        <span class="status-icon text-warning mark-done" title="Marcar como concluída" data-id="{{ carta.id }}">
-                                            <i class="bi bi-hourglass-split"></i>
-                                        </span>
-                                        <span class="status-icon text-primary edit-icon" title="Editar" data-id="{{ carta.id }}" data-bs-toggle="modal" data-bs-target="#editCartaModal">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </span>
-                                        <span class="status-icon text-danger delete-icon" title="Deletar" data-id="{{ carta.id }}">
-                                            <i class="bi bi-trash"></i>
-                                        </span>
-                                        <span class="status-icon text-info view-icon" title="Visualizar" data-id="{{ carta.id }}" data-bs-toggle="modal" data-bs-target="#viewCartaModal">
-                                            <i class="bi bi-eye"></i>
-                                        </span>
-                                    </div>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                <div class="card-list" style="display: {% if cartas %}block{% else %}none{% endif %}">
-                    {% for carta in cartas %}
-                    <div class="card-carta" data-carta-id="{{ carta.id }}">
-                        <div class="card-title">{{ carta.nome }} ({{ carta.referencia }})</div>
-                        <div class="card-text"><strong>Referência:</strong> {{ carta.referencia }}</div>
-                        <div class="card-text"><strong>Email:</strong> {{ carta.email }}</div>
-                        <div class="card-text"><strong>Destino:</strong> {{ carta.destino }}</div>
-                        <div class="card-text"><strong>Objetivo:</strong> {{ carta.objectivo }}</div>
-                        <div class="card-text"><strong>Tipo:</strong> {{ carta.tipo_carta }}</div>
-                        <div class="card-text"><strong>Telefone:</strong> {{ carta.telefone }}</div>
-                        <div class="card-text"><strong>Data Solicitação:</strong> {{ carta.data_solicitacao|date:"d/m/Y H:i" }}</div>
-                        <div class="card-text">
-                            <strong>Ações:</strong>
-                            <div class="actions-container">
-                                <span class="status-icon text-warning mark-done" title="Marcar como concluída" data-id="{{ carta.id }}">
-                                    <i class="bi bi-hourglass-split"></i>
-                                </span>
-                                <span class="status-icon text-primary edit-icon" title="Editar" data-id="{{ carta.id }}" data-bs-toggle="modal" data-bs-target="#editCartaModal">
-                                    <i class="bi bi-pencil-square"></i>
-                                </span>
-                                <span class="status-icon text-danger delete-icon" title="Deletar" data-id="{{ carta.id }}">
-                                    <i class="bi bi-trash"></i>
-                                </span>
-                                <span class="status-icon text-info view-icon" title="Visualizar" data-id="{{ carta.id }}" data-bs-toggle="modal" data-bs-target="#viewCartaModal">
-                                    <i class="bi bi-eye"></i>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-
-                <nav aria-label="Navegação de página" class="mt-4">
-                    <ul class="pagination justify-content-center">
-                        {% if page_obj.has_previous %}
-                        <li class="page-item">
-                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search|urlencode }}{% endif %}{% if request.GET.referencia %}&referencia={{ request.GET.referencia|urlencode }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo|urlencode }}{% endif %}{% if request.GET.data %}&data={{ request.GET.data|urlencode }}{% endif %}" aria-label="Página anterior">Anterior</a>
-                        </li>
-                        {% endif %}
-                        <li class="page-item disabled">
-                            <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-                        </li>
-                        {% if page_obj.has_next %}
-                        <li class="page-item">
-                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search|urlencode }}{% endif %}{% if request.GET.referencia %}&referencia={{ request.GET.referencia|urlencode }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo|urlencode }}{% endif %}{% if request.GET.data %}&data={{ request.GET.data|urlencode }}{% endif %}" aria-label="Próxima página">Próxima</a>
-                        </li>
-                        {% endif %}
-                    </ul>
-                </nav>
-            </div>
-        </div>
-
-        <div class="modal fade" id="viewCartaModal" tabindex="-1" aria-labelledby="viewCartaModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="viewCartaModalLabel">Detalhes da Carta</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p><strong>Referência:</strong> <span id="modal-referencia"></span></p>
-                        <p><strong>Nome:</strong> <span id="modal-nome"></span></p>
-                        <p><strong>Email:</strong> <span id="modal-email"></span></p>
-                        <p><strong>Destino:</strong> <span id="modal-destino"></span></p>
-                        <p><strong>Objetivo:</strong> <span id="modal-objetivo"></span></p>
-                        <p><strong>Tipo:</strong> <span id="modal-tipo"></span></p>
-                        <p><strong>Telefone:</strong> <span id="modal-telefone"></span></p>
-                        <p><strong>Data Solicitação:</strong> <span id="modal-data-solicitacao"></span></p>
-                        <p><strong>Outras Informações:</strong> <span id="modal-outras-inf"></span></p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="modal fade" id="editCartaModal" tabindex="-1" aria-labelledby="editCartaModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="editCartaModalLabel">Editar Carta</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form id="editCartaForm" class="edit-carta-form">
-                            <input type="hidden" id="edit-carta-id" name="id">
-                            <div class="mb-3">
-                                <label for="edit-nome" class="form-label">Nome</label>
-                                <input type="text" class="form-control" id="edit-nome" name="nome" required />
-                            </div>
-                            <div class="mb-3">
-                                <label for="edit-email" class="form-label">Email</label>
-                                <input type="email" class="form-control" id="edit-email" name="email" required />
-                            </div>
-                            <div class="mb-3">
-                                <label for="edit-destino" class="form-label">Destino</label>
-                                <input type="text" class="form-control" id="edit-destino" name="destino" required />
-                            </div>
-                            <div class="mb-3">
-                                <label for="edit-objetivo" class="form-label">Objetivo</label>
-                                <input type="text" class="form-control" id="edit-objetivo" name="objectivo" required />
-                            </div>
-                            <div class="mb-3">
-                                <label for="edit-tipo-carta" class="form-label">Tipo de Carta</label>
-                                <select class="form-select" id="edit-tipo-carta" name="tipo_carta" required>
-                                   {% for tipo in tipos_carta %}
-                                    <option value="{{ tipo }}" {% if tipo == tipo_carta %}selected{% endif %}>{{ tipo }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                            <div class="mb-3">
-                                <label for="edit-telefone" class="form-label">Telefone</label>
-                                <input type="text" class="form-control" id="edit-telefone" name="telefone" required />
-                            </div>
-                            <div class="mb-3">
-                                <label for="edit-outras-inf" class="form-label">Outras Informações</label>
-                                <textarea class="form-control" id="edit-outras-inf" name="outras_inf" required></textarea>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="button" class="btn btn-brand" id="saveEditCarta">Salvar</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        // Função para obter o CSRF Token
-        function getCsrfToken() {
-            const cookie = document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='));
-            if (!cookie) {
-                console.error('CSRF token not found in cookies.');
-                showToast('errorToast', 'CSRF token não encontrado.');
-                return null;
-            }
-            return decodeURIComponent(cookie.split('=')[1]);
-        }
-        const csrfToken = getCsrfToken();
-
-        // Função para exibir toast
-        function showToast(toastId, message) {
-            console.log(`Exibindo toast: ${toastId} - ${message}`);
-            const toastElement = document.getElementById(toastId);
-            if (toastElement) {
-                toastElement.querySelector('.toast-body').textContent = message;
-                const toast = new bootstrap.Toast(toastElement, { delay: 5000 });
-                toast.show();
-            } else {
-                console.error(`Elemento toast não encontrado: ${toastId}`);
-            }
-        }
-
-        // Função para mostrar/esconder loading
-        function showLoading(show = true) {
-            console.log(show ? 'Mostrando overlay de carregamento' : 'Escondendo overlay de carregamento');
-            document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
-        }
-
-        // Função para alternar o menu
-        const menuToggle = document.getElementById('menuToggle');
-        const sidebar = document.getElementById('sidebar');
-        if (menuToggle && sidebar) {
-            menuToggle.addEventListener('click', () => {
-                console.log('Alternando sidebar');
-                sidebar.classList.toggle('open');
-                sidebar.classList.toggle('closed');
-            });
-        } else {
-            console.error('Elementos de menu ou sidebar não encontrados.');
-        }
-
-        // Função para animar contagem
-        function animateCount(element, target, duration = 1000) {
-            const start = parseFloat(element.dataset.value) || 0;
-            const end = Math.round(target);
-            const increment = (end - start) / (duration / 16);
-            let current = start;
-            const step = () => {
-                current += increment;
-                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
-                    current = end;
-                } else {
-                    requestAnimationFrame(step);
-                }
-                element.textContent = Math.round(current);
-                element.dataset.value = current;
-            };
-            requestAnimationFrame(step);
-        }
-
-        // Função para atualizar dashboard
-        function updateDashboard(data) {
-            console.log('Dados recebidos para o dashboard:', data);
-            if (!data.cartas || !Array.isArray(data.cartas)) {
-                console.error('Cartas não encontradas ou formato inválido:', data.cartas);
-                showToast('errorToast', 'Erro: Dados de cartas inválidos.');
-                return;
-            }
-
-            const viewType = document.querySelector('.view-toggle-btn.active').dataset.view;
-            let totalPendentes = data.total_pendentes || 0;
-            let totalFeitas = data.total_feitas || 0;
-            let totalGeral = data.total_geral || 0;
-
-            const tiposData = {};
-            const datasData = {};
-
-            data.cartas.forEach(carta => {
-                const tipo = carta.tipo_carta || 'Desconhecido';
-                if (!tiposData[tipo]) {
-                    tiposData[tipo] = { count: 0 };
-                }
-                tiposData[tipo].count++;
-
-                const dataSolicitacao = carta.data_solicitacao ? carta.data_solicitacao.split(' ')[0] : 'Sem Data';
-                if (!datasData[dataSolicitacao]) {
-                    datasData[dataSolicitacao] = { count: 0 };
-                }
-                datasData[dataSolicitacao].count++;
-            });
-
-            console.log('Total Pendentes:', totalPendentes);
-            console.log('Total Feitas:', totalFeitas);
-            console.log('Total Geral:', totalGeral);
-            console.log('Tipos Data:', tiposData);
-            console.log('Datas Data:', datasData);
-
-            animateCount(document.getElementById('total-pendentes'), totalPendentes);
-            animateCount(document.getElementById('total-feitas'), totalFeitas);
-            animateCount(document.getElementById('total-geral'), totalGeral);
-
-            const ctx = document.getElementById('cartaChart').getContext('2d');
-            let labels, countsData;
-            if (viewType === 'tipo') {
-                labels = Object.keys(tiposData);
-                countsData = labels.map(label => tiposData[label].count);
-                document.querySelector('.chart-container h3').textContent = 'Cartas Pendentes por Tipo';
-            } else {
-                labels = Object.keys(datasData);
-                countsData = labels.map(label => datasData[label].count);
-                document.querySelector('.chart-container h3').textContent = 'Cartas Pendentes por Data de Solicitação';
-            }
-
-            if (window.cartaChartInstance) {
-                window.cartaChartInstance.destroy();
-            }
-            window.cartaChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            label: `Cartas por ${viewType === 'tipo' ? 'Tipo' : 'Data de Solicitação'}`,
-                            data: countsData,
-                            backgroundColor: 'rgba(59, 130, 246, 0.6)',
-                            borderColor: 'rgba(59, 130, 246, 1)',
-                            borderWidth: 1
-                        }
-                    ]
-                },
-                options: {
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: '#e2e8f0' }
-                        },
-                        x: {
-                            grid: { display: false }
-                        }
-                    },
-                    responsive: true,
-                    plugins: {
-                        legend: {
-                            display: true,
-                            position: 'top',
-                            labels: {
-                                font: { size: 14, family: 'Poppins' },
-                                color: '#1e3a8a'
-                            }
-                        },
-                        tooltip: {
-                            mode: 'index',
-                            intersect: false,
-                            backgroundColor: '#1e3a8a',
-                            titleFont: { family: 'Poppins' },
-                            bodyFont: { family: 'Poppins' },
-                            callbacks: {
-                                label: function(context) {
-                                    return `${context.dataset.label}: ${context.parsed.y}`;
-                                }
-                            }
-                        }
-                    },
-                    animation: {
-                        duration: 1500,
-                        easing: 'easeOutQuart'
-                    }
-                }
-            });
-        }
-
-        // Função para filtrar cartas
-        function filterCartas(event) {
-            if (event) event.preventDefault();
-            const search = document.getElementById('searchInput').value || '';
-            const referencia = document.getElementById('referenciaFilter').value || '';
-            const tipo = document.getElementById('tipoFilter').value || '';
-            const dataFiltro = document.getElementById('dataFilter').value || '';
-            const chartLoader = document.getElementById('chart-loader');
-            const tableSection = document.getElementById('table-section');
-            const tableResponsive = document.querySelector('.table-responsive');
-            const cardList = document.querySelector('.card-list');
-            const noDataMessage = document.getElementById('no-data-message');
-            chartLoader.style.display = 'block';
-            showLoading(true);
-
-            fetch(`{% url 'webiel:dashboard' %}?search=${encodeURIComponent(search)}&referencia=${encodeURIComponent(referencia)}&tipo=${encodeURIComponent(tipo)}&data=${encodeURIComponent(dataFiltro)}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
-            .then(response => {
-                if (!response.ok) {
-                    return response.text().then(text => {
-                        throw new Error(`Erro na resposta do servidor: ${text}`);
-                    });
-                }
-                return response.json();
-            })
-            .then(data => {
-                chartLoader.style.display = 'none';
-                showLoading(false);
-                const tbody = document.querySelector('#cartasTable tbody');
-                if (data.success && data.cartas && data.cartas.length > 0) {
-                    if (tbody) {
-                        tbody.innerHTML = '';
-                        data.cartas.forEach(carta => {
-                            const row = document.createElement('tr');
-                            row.setAttribute('data-carta-id', carta.id);
-                            row.innerHTML = `
-                                <td>${carta.referencia || '-'}</td>
-                                <td>${carta.nome || '-'}</td>
-                                <td>${carta.email || '-'}</td>
-                                <td>${carta.destino || '-'}</td>
-                                <td>${carta.objectivo || '-'}</td>
-                                <td>${carta.tipo_carta || '-'}</td>
-                                <td>${carta.telefone || '-'}</td>
-                                <td>${carta.data_solicitacao || '-'}</td>
-                                <td>
-                                    <div class="actions-container">
-                                        <span class="status-icon text-warning mark-done" title="Marcar como concluída" data-id="${carta.id}">
-                                            <i class="bi bi-hourglass-split"></i>
-                                        </span>
-                                        <span class="status-icon text-primary edit-icon" title="Editar" data-id="${carta.id}" data-bs-toggle="modal" data-bs-target="#editCartaModal">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </span>
-                                        <span class="status-icon text-danger delete-icon" title="Deletar" data-id="${carta.id}">
-                                            <i class="bi bi-trash"></i>
-                                        </span>
-                                        <span class="status-icon text-info view-icon" title="Visualizar" data-id="${carta.id}" data-bs-toggle="modal" data-bs-target="#viewCartaModal">
-                                            <i class="bi bi-eye"></i>
-                                        </span>
-                                    </div>
-                                </td>
-                            `;
-                            tbody.appendChild(row);
-                        });
-                    }
-                    if (cardList) {
-                        cardList.innerHTML = '';
-                        data.cartas.forEach(carta => {
-                            const card = document.createElement('div');
-                            card.className = 'card-carta';
-                            card.setAttribute('data-carta-id', carta.id);
-                            card.innerHTML = `
-                                <div class="card-title">${carta.nome || '-'} (${carta.referencia || '-'})</div>
-                                <div class="card-text"><strong>Referência:</strong> ${carta.referencia || '-'}</div>
-                                <div class="card-text"><strong>Email:</strong> ${carta.email || '-'}</div>
-                                <div class="card-text"><strong>Destino:</strong> ${carta.destino || '-'}</div>
-                                <div class="card-text"><strong>Objetivo:</strong> ${carta.objectivo || '-'}</div>
-                                <div class="card-text"><strong>Tipo:</strong> ${carta.tipo_carta || '-'}</div>
-                                <div class="card-text"><strong>Telefone:</strong> ${carta.telefone || '-'}</div>
-                                <div class="card-text"><strong>Data Solicitação:</strong> ${carta.data_solicitacao || '-'}</div>
-                                <div class="card-text">
-                                    <strong>Ações:</strong>
-                                    <div class="actions-container">
-                                        <span class="status-icon text-warning mark-done" title="Marcar como concluída" data-id="${carta.id}">
-                                            <i class="bi bi-hourglass-split"></i>
-                                        </span>
-                                        <span class="status-icon text-primary edit-icon" title="Editar" data-id="${carta.id}" data-bs-toggle="modal" data-bs-target="#editCartaModal">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </span>
-                                        <span class="status-icon text-danger delete-icon" title="Deletar" data-id="${carta.id}">
-                                            <i class="bi bi-trash"></i>
-                                        </span>
-                                        <span class="status-icon text-info view-icon" title="Visualizar" data-id="${carta.id}" data-bs-toggle="modal" data-bs-target="#viewCartaModal">
-                                            <i class="bi bi-eye"></i>
-                                        </span>
-                                    </div>
-                                </div>
-                            `;
-                            cardList.appendChild(card);
-                        });
-                    }
-                    tableResponsive.style.display = 'block';
-                    cardList.style.display = 'block';
-                    noDataMessage.style.display = 'none';
-                } else {
-                    if (tbody) tbody.innerHTML = '';
-                    if (cardList) cardList.innerHTML = '';
-                    tableResponsive.style.display = 'none';
-                    cardList.style.display = 'none';
-                    noDataMessage.style.display = 'block';
-                }
-                updateDashboard(data);
-            })
-            .catch(error => {
-                chartLoader.style.display = 'none';
-                showLoading(false);
-                console.error('Erro no filtro:', error);
-                showToast('errorToast', `Erro ao filtrar cartas: ${error.message}`);
-                if (tbody) tbody.innerHTML = '';
-                if (cardList) cardList.innerHTML = '';
-                tableResponsive.style.display = 'none';
-                cardList.style.display = 'none';
-                noDataMessage.style.display = 'block';
-            });
-        }
-
-        // Ações de Marcar como Concluída
-        document.addEventListener('click', function(e) {
-            if (e.target.closest('.mark-done')) {
-                const icon = e.target.closest('.mark-done');
-                const cartaId = icon.getAttribute('data-id');
-                const row = document.querySelector(`tr[data-carta-id="${cartaId}"]`);
-                const card = document.querySelector(`.card-carta[data-carta-id="${cartaId}"]`);
-                showLoading(true);
-                fetch("{% url 'webiel:marcar_feita' %}", {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': csrfToken
-                    },
-                    body: JSON.stringify({ id: cartaId })
-                })
-                .then(response => response.json())
-                .then(data => {
-                    showLoading(false);
-                    if (data.status === 'success') {
-                        showToast('successToast', 'Carta marcada como concluída!');
-                        if (row) row.remove();
-                        if (card) card.remove();
-                        const totalPendentes = parseInt(document.getElementById('total-pendentes').textContent);
-                        const totalFeitas = parseInt(document.getElementById('total-feitas').textContent);
-                        animateCount(document.getElementById('total-pendentes'), totalPendentes - 1);
-                        animateCount(document.getElementById('total-feitas'), totalFeitas + 1);
-                        if (!document.querySelector('#cartasTable tbody tr') && !document.querySelector('.card-carta')) {
-                            document.querySelector('.table-responsive').style.display = 'none';
-                            document.querySelector('.card-list').style.display = 'none';
-                            document.getElementById('no-data-message').style.display = 'block';
-                        }
-                        filterCartas();
-                    } else {
-                        showToast('errorToast', 'Erro ao marcar a carta como concluída.');
-                    }
-                })
-                .catch(error => {
-                    showLoading(false);
-                    showToast('errorToast', 'Erro ao marcar a carta como concluída.');
-                });
-            }
-        });
-
-        // Ações de Deletar
-        document.addEventListener('click', function(e) {
-            if (e.target.closest('.delete-icon')) {
-                if (!confirm('Tem certeza que deseja deletar esta carta?')) return;
-                const icon = e.target.closest('.delete-icon');
-                const cartaId = icon.getAttribute('data-id');
-                const row = document.querySelector(`tr[data-carta-id="${cartaId}"]`);
-                const card = document.querySelector(`.card-carta[data-carta-id="${cartaId}"]`);
-                showLoading(true);
-                fetch(`/deletar-carta/${cartaId}/`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': csrfToken
-                    },
-                    body: JSON.stringify({ id: cartaId })
-                })
-                .then(response => response.json())
-                .then(data => {
-                    showLoading(false);
-                    if (data.status === 'success') {
-                        showToast('successToast', 'Carta deletada com sucesso!');
-                        if (row) row.remove();
-                        if (card) card.remove();
-                        const totalPendentes = parseInt(document.getElementById('total-pendentes').textContent);
-                        const totalGeral = parseInt(document.getElementById('total-geral').textContent);
-                        animateCount(document.getElementById('total-pendentes'), totalPendentes - 1);
-                        animateCount(document.getElementById('total-geral'), totalGeral - 1);
-                        if (!document.querySelector('#cartasTable tbody tr') && !document.querySelector('.card-carta')) {
-                            document.querySelector('.table-responsive').style.display = 'none';
-                            document.querySelector('.card-list').style.display = 'none';
-                            document.getElementById('no-data-message').style.display = 'block';
-                        }
-                        filterCartas();
-                    } else {
-                        showToast('errorToast', 'Erro ao deletar a carta.');
-                    }
-                })
-                .catch(error => {
-                    showLoading(false);
-                    showToast('errorToast', 'Erro ao deletar a carta.');
-                });
-            }
-        });
-
-        // Ações de Visualizar
-        document.addEventListener('click', function(e) {
-            if (e.target.closest('.view-icon')) {
-                const icon = e.target.closest('.view-icon');
-                const cartaId = icon.getAttribute('data-id');
-                showLoading(true);
-                fetch(`/visualizar-carta/${cartaId}/`, {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    showLoading(false);
-                    if (data.status === 'success') {
-                        document.getElementById('modal-referencia').textContent = data.carta.referencia || '-';
-                        document.getElementById('modal-nome').textContent = data.carta.nome || '-';
-                        document.getElementById('modal-email').textContent = data.carta.email || '-';
-                        document.getElementById('modal-destino').textContent = data.carta.destino || '-';
-                        document.getElementById('modal-objetivo').textContent = data.carta.objectivo || '-';
-                        document.getElementById('modal-tipo').textContent = data.carta.tipo_carta || '-';
-                        document.getElementById('modal-telefone').textContent = data.carta.telefone || '-';
-                        document.getElementById('modal-data-solicitacao').textContent = data.carta.data_solicitacao || '-';
-                        document.getElementById('modal-outras-inf').textContent = data.carta.outras_inf || '-';
-                    } else {
-                        showToast('errorToast', 'Erro ao carregar os detalhes da carta.');
-                    }
-                })
-                .catch(error => {
-                    showLoading(false);
-                    showToast('errorToast', 'Erro ao carregar os detalhes da carta.');
-                });
-            }
-        });
-
-        // Ações de Editar
-        document.addEventListener('click', function(e) {
-            if (e.target.closest('.edit-icon')) {
-                const icon = e.target.closest('.edit-icon');
-                const cartaId = icon.getAttribute('data-id');
-                showLoading(true);
-                fetch(`/visualizar-carta/${cartaId}/`, {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    showLoading(false);
-                    if (data.status === 'success') {
-                        document.getElementById('edit-carta-id').value = cartaId;
-                        document.getElementById('edit-nome').value = data.carta.nome || '';
-                        document.getElementById('edit-email').value = data.carta.email || '';
-                        document.getElementById('edit-destino').value = data.carta.destino || '';
-                        document.getElementById('edit-objetivo').value = data.carta.objectivo || '';
-                        document.getElementById('edit-tipo-carta').value = data.carta.tipo_carta || '';
-                        document.getElementById('edit-telefone').value = data.carta.telefone || '';
-                        document.getElementById('edit-outras-inf').value = data.carta.outras_inf || '';
-                    } else {
-                        showToast('errorToast', 'Erro ao carregar os dados da carta para edição.');
-                    }
-                })
-                .catch(error => {
-                    showLoading(false);
-                    showToast('errorToast', 'Erro ao carregar os dados da carta para edição.');
-                });
-            }
-        });
-
-        document.getElementById('saveEditCarta').addEventListener('click', function() {
-            const form = document.getElementById('editCartaForm');
-            const formData = new FormData(form);
-            const data = Object.fromEntries(formData);
-            const cartaId = data.id;
-            showLoading(true);
-            fetch(`/editar-carta/${cartaId}/`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken
-                },
-                body: JSON.stringify(data)
-            })
-            .then(response => response.json())
-            .then(data => {
-                showLoading(false);
-                if (data.status === 'success') {
-                    showToast('successToast', 'Carta editada com sucesso!');
-                    const row = document.querySelector(`tr[data-carta-id="${cartaId}"]`);
-                    const card = document.querySelector(`.card-carta[data-carta-id="${cartaId}"]`);
-                    if (row) {
-                        row.cells[0].textContent = data.carta.referencia || '-';
-                        row.cells[1].textContent = data.carta.nome || '-';
-                        row.cells[2].textContent = data.carta.email || '-';
-                        row.cells[3].textContent = data.carta.destino || '-';
-                        row.cells[4].textContent = data.carta.objectivo || '-';
-                        row.cells[5].textContent = data.carta.tipo_carta || '-';
-                        row.cells[6].textContent = data.carta.telefone || '-';
-                        row.cells[7].textContent = data.carta.data_solicitacao || '-';
-                    }
-                    if (card) {
-                        card.querySelector('.card-title').textContent = `${data.carta.nome || '-'} (${data.carta.referencia || '-'})`;
-                        card.querySelectorAll('.card-text')[0].innerHTML = `<strong>Referência:</strong> ${data.carta.referencia || '-'}`;
-                        card.querySelectorAll('.card-text')[1].innerHTML = `<strong>Email:</strong> ${data.carta.email || '-'}`;
-                        card.querySelectorAll('.card-text')[2].innerHTML = `<strong>Destino:</strong> ${data.carta.destino || '-'}`;
-                        card.querySelectorAll('.card-text')[3].innerHTML = `<strong>Objetivo:</strong> ${data.carta.objectivo || '-'}`;
-                        card.querySelectorAll('.card-text')[4].innerHTML = `<strong>Tipo:</strong> ${data.carta.tipo_carta || '-'}`;
-                        card.querySelectorAll('.card-text')[5].innerHTML = `<strong>Telefone:</strong> ${data.carta.telefone || '-'}`;
-                        card.querySelectorAll('.card-text')[6].innerHTML = `<strong>Data Solicitação:</strong> ${data.carta.data_solicitacao || '-'}`;
-                    }
-                    bootstrap.Modal.getInstance(document.getElementById('editCartaModal')).hide();
-                    filterCartas();
-                } else {
-                    showToast('errorToast', 'Erro ao editar a carta.');
-                }
-            })
-            .catch(error => {
-                showLoading(false);
-                showToast('errorToast', 'Erro ao editar a carta.');
-            });
-        });
-
-        // Adicionar eventos aos filtros
-        document.getElementById('filterForm').addEventListener('submit', filterCartas);
-        document.getElementById('searchInput').addEventListener('input', filterCartas);
-        document.getElementById('referenciaFilter').addEventListener('input', filterCartas);
-        document.getElementById('tipoFilter').addEventListener('change', filterCartas);
-        document.getElementById('dataFilter').addEventListener('change', filterCartas);
-        document.getElementById('clearFilters').addEventListener('click', () => {
-            console.log('Limpando filtros');
-            document.getElementById('searchInput').value = '';
-            document.getElementById('referenciaFilter').value = '';
-            document.getElementById('tipoFilter').value = '';
-            document.getElementById('dataFilter').value = '';
-            filterCartas();
-        });
-
-        // Alternar visualização
-        document.querySelectorAll('.view-toggle-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                console.log(`Alternando visualização para: ${btn.dataset.view}`);
-                document.querySelectorAll('.view-toggle-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                filterCartas();
-            });
-        });
-
-        // Mostrar mensagem de toast e inicializar
-        document.addEventListener('DOMContentLoaded', () => {
-            console.log('Página carregada');
-            {% for message in messages %}
-                {% if message.tags == 'success' %}
-                    showToast('successToast', '{{ message }}');
-                {% elif message.tags == 'error' %}
-                    showToast('errorToast', '{{ message }}');
-                {% endif %}
-            {% endfor %}
-
-            // Logout automático após 5 minutos de inatividade
-            let inactivityTimeout;
-            const inactivityTime = 5 * 60 * 1000;
-
-            function resetInactivityTimer() {
-                console.log('Resetando temporizador de inatividade');
-                clearTimeout(inactivityTimeout);
-                inactivityTimeout = setTimeout(() => {
-                    console.log('Executando logout por inatividade');
-                    window.location.href = "{% url 'webiel:logout' %}";
-                }, inactivityTime);
-            }
-
-            ['click', 'mousemove', 'keydown', 'scroll', 'touchstart'].forEach(event => {
-                document.addEventListener(event, resetInactivityTimer, true);
-            });
-
-            resetInactivityTimer();
-
-            // Carregar iniciais
-            filterCartas();
-        });
-    </script>
+  <footer class="pn-foot">© <script>document.write(new Date().getFullYear());</script> Igreja Evangélica do Lubango · União de Igrejas Evangélicas de Angola (U.I.E.A)</footer>
+</main>
 </body>
 </html>

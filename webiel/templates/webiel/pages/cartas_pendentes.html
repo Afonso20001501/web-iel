@@ -1,0 +1,883 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartas pendentes — Igreja Evangélica do Lubango</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{% static 'webiel/img/icons/logo.png' %}"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{% static 'webiel/css/style_admin.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'webiel/css/painel.css' %}?v=3">
+   
+</head>
+<body>
+    {% csrf_token %}
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Alternar menu lateral">
+        <i class="bi bi-list"></i>
+    </button>
+
+    {% include 'webiel/partials/admin_header.html' %}
+
+    <div class="content">
+        <div class="container mt-5 mb-4">
+            <div class="pn-page">
+                <div>
+                    <h2>Cartas pendentes</h2>
+                    <p>Pedidos de cartas feitos pelo site que ainda aguardam elaboração. <strong>{{ total_pendentes }}</strong> pendente{{ total_pendentes|pluralize }} · {{ total_feitas }} concluída{{ total_feitas|pluralize }}.</p>
+                </div>
+                <div class="pn-actions">
+                    <a href="{% url 'webiel:cartas_feitas' %}" class="btn btn-outline-primary btn-sm">Cartas concluídas</a>
+                    <a href="{% url 'webiel:dashboard' %}" class="btn btn-outline-primary btn-sm">← Painel</a>
+                </div>
+            </div>
+
+            <div class="toast-container">
+                <div id="successToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-header bg-success text-white">
+                        <strong class="me-auto">Sucesso</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body" id="successToastMessage"></div>
+                </div>
+                <div id="errorToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-header bg-danger text-white">
+                        <strong class="me-auto">Erro</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body" id="errorToastMessage"></div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Filtros</h3>
+                <form id="filterForm">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="searchInput" class="form-label">Pesquisar</label>
+                            <input type="text" id="searchInput" name="search" class="form-control" placeholder="Nome, email ou referência" value="{{ search }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="referenciaFilter" class="form-label">Referência</label>
+                            <input type="text" id="referenciaFilter" name="referencia" class="form-control" placeholder="Ex.: REC2026-001" value="{{ referencia }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="tipoFilter" class="form-label">Tipo de Carta</label>
+                            <select id="tipoFilter" name="tipo" class="form-select">
+                                <option value="">Todos os Tipos</option>
+                                {% for tipo in tipos_carta %}
+                                <option value="{{ tipo }}" {% if tipo == tipo_carta %}selected{% endif %}>{{ tipo }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="dataFilter" class="form-label">Data de Solicitação</label>
+                            <input type="date" id="dataFilter" name="data" class="form-control" value="{{ data }}">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end gap-2">
+                            <button type="submit" class="btn btn-brand w-100">Filtrar</button>
+                            <button type="button" id="clearFilters" class="btn btn-secondary w-100">Limpar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="filter-toggle">
+                <label for="dashboard-view">Visualizar Estatísticas:</label>
+                <button class="view-toggle-btn active" data-view="tipo">Por Tipo</button>
+                <button class="view-toggle-btn" data-view="data">Por Data</button>
+            </div>
+
+            <div class="dashboard-summary">
+                <div class="summary-card" id="total-pendentes-card">
+                    <h4>Cartas Pendentes</h4>
+                    <p id="total-pendentes" data-value="{{ total_pendentes }}">{{ total_pendentes }}</p>
+                    <span class="tooltip-text">Número de cartas aguardando conclusão</span>
+                </div>
+                <div class="summary-card" id="total-feitas-card">
+                    <h4>Cartas Concluídas</h4>
+                    <p id="total-feitas" data-value="{{ total_feitas }}">{{ total_feitas }}</p>
+                    <span class="tooltip-text">Número de cartas concluídas</span>
+                </div>
+                <div class="summary-card" id="total-geral-card">
+                    <h4>Total de Cartas</h4>
+                    <p id="total-geral" data-value="{{ total_geral }}">{{ total_geral }}</p>
+                    <span class="tooltip-text">Total de cartas registradas</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Estatísticas de Cartas Pendentes</h3>
+                <div class="loader" id="chart-loader"></div>
+                <canvas id="cartaChart" width="400" height="200"></canvas>
+            </div>
+
+            <div class="table-section" id="table-section">
+                <div id="no-data-message" class="alert alert-warning rounded shadow-sm" style="display: {% if not cartas %}block{% else %}none{% endif %};">Nenhum pedido de carta pendente encontrado.</div>
+                <div class="table-responsive" style="display: {% if cartas %}block{% else %}none{% endif %}">
+                    <table class="table table-hover align-middle" id="cartasTable">
+                        <thead>
+                            <tr>
+                                <th>Referência</th>
+                                <th>Nome</th>
+                                <th>Email</th>
+                                <th>Destino</th>
+                                <th>Objetivo</th>
+                                <th>Tipo</th>
+                                <th>Telefone</th>
+                                <th>Data Solicitação</th>
+                                <th style="width: 150px;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for carta in cartas %}
+                            <tr data-carta-id="{{ carta.id }}">
+                                <td>{{ carta.referencia }}</td>
+                                <td>{{ carta.nome }}</td>
+                                <td>{{ carta.email }}</td>
+                                <td>{{ carta.destino }}</td>
+                                <td>{{ carta.objectivo }}</td>
+                                <td>{{ carta.tipo_carta }}</td>
+                                <td>{{ carta.telefone }}</td>
+                                <td>{{ carta.data_solicitacao|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <div class="actions-container">
+                                        <span class="status-icon text-warning mark-done" title="Marcar como concluída" data-id="{{ carta.id }}">
+                                            <i class="bi bi-hourglass-split"></i>
+                                        </span>
+                                        <span class="status-icon text-primary edit-icon" title="Editar" data-id="{{ carta.id }}" data-bs-toggle="modal" data-bs-target="#editCartaModal">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </span>
+                                        <span class="status-icon text-danger delete-icon" title="Deletar" data-id="{{ carta.id }}">
+                                            <i class="bi bi-trash"></i>
+                                        </span>
+                                        <span class="status-icon text-info view-icon" title="Visualizar" data-id="{{ carta.id }}" data-bs-toggle="modal" data-bs-target="#viewCartaModal">
+                                            <i class="bi bi-eye"></i>
+                                        </span>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-list" style="display: {% if cartas %}block{% else %}none{% endif %}">
+                    {% for carta in cartas %}
+                    <div class="card-carta" data-carta-id="{{ carta.id }}">
+                        <div class="card-title">{{ carta.nome }} ({{ carta.referencia }})</div>
+                        <div class="card-text"><strong>Referência:</strong> {{ carta.referencia }}</div>
+                        <div class="card-text"><strong>Email:</strong> {{ carta.email }}</div>
+                        <div class="card-text"><strong>Destino:</strong> {{ carta.destino }}</div>
+                        <div class="card-text"><strong>Objetivo:</strong> {{ carta.objectivo }}</div>
+                        <div class="card-text"><strong>Tipo:</strong> {{ carta.tipo_carta }}</div>
+                        <div class="card-text"><strong>Telefone:</strong> {{ carta.telefone }}</div>
+                        <div class="card-text"><strong>Data Solicitação:</strong> {{ carta.data_solicitacao|date:"d/m/Y H:i" }}</div>
+                        <div class="card-text">
+                            <strong>Ações:</strong>
+                            <div class="actions-container">
+                                <span class="status-icon text-warning mark-done" title="Marcar como concluída" data-id="{{ carta.id }}">
+                                    <i class="bi bi-hourglass-split"></i>
+                                </span>
+                                <span class="status-icon text-primary edit-icon" title="Editar" data-id="{{ carta.id }}" data-bs-toggle="modal" data-bs-target="#editCartaModal">
+                                    <i class="bi bi-pencil-square"></i>
+                                </span>
+                                <span class="status-icon text-danger delete-icon" title="Deletar" data-id="{{ carta.id }}">
+                                    <i class="bi bi-trash"></i>
+                                </span>
+                                <span class="status-icon text-info view-icon" title="Visualizar" data-id="{{ carta.id }}" data-bs-toggle="modal" data-bs-target="#viewCartaModal">
+                                    <i class="bi bi-eye"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <nav aria-label="Navegação de página" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search|urlencode }}{% endif %}{% if request.GET.referencia %}&referencia={{ request.GET.referencia|urlencode }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo|urlencode }}{% endif %}{% if request.GET.data %}&data={{ request.GET.data|urlencode }}{% endif %}" aria-label="Página anterior">Anterior</a>
+                        </li>
+                        {% endif %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+                        </li>
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search|urlencode }}{% endif %}{% if request.GET.referencia %}&referencia={{ request.GET.referencia|urlencode }}{% endif %}{% if request.GET.tipo %}&tipo={{ request.GET.tipo|urlencode }}{% endif %}{% if request.GET.data %}&data={{ request.GET.data|urlencode }}{% endif %}" aria-label="Próxima página">Próxima</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+
+        <div class="modal fade" id="viewCartaModal" tabindex="-1" aria-labelledby="viewCartaModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="viewCartaModalLabel">Detalhes da Carta</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p><strong>Referência:</strong> <span id="modal-referencia"></span></p>
+                        <p><strong>Nome:</strong> <span id="modal-nome"></span></p>
+                        <p><strong>Email:</strong> <span id="modal-email"></span></p>
+                        <p><strong>Destino:</strong> <span id="modal-destino"></span></p>
+                        <p><strong>Objetivo:</strong> <span id="modal-objetivo"></span></p>
+                        <p><strong>Tipo:</strong> <span id="modal-tipo"></span></p>
+                        <p><strong>Telefone:</strong> <span id="modal-telefone"></span></p>
+                        <p><strong>Data Solicitação:</strong> <span id="modal-data-solicitacao"></span></p>
+                        <p><strong>Outras Informações:</strong> <span id="modal-outras-inf"></span></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="editCartaModal" tabindex="-1" aria-labelledby="editCartaModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editCartaModalLabel">Editar Carta</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editCartaForm" class="edit-carta-form">
+                            <input type="hidden" id="edit-carta-id" name="id">
+                            <div class="mb-3">
+                                <label for="edit-nome" class="form-label">Nome</label>
+                                <input type="text" class="form-control" id="edit-nome" name="nome" required />
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit-email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="edit-email" name="email" required />
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit-destino" class="form-label">Destino</label>
+                                <input type="text" class="form-control" id="edit-destino" name="destino" required />
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit-objetivo" class="form-label">Objetivo</label>
+                                <input type="text" class="form-control" id="edit-objetivo" name="objectivo" required />
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit-tipo-carta" class="form-label">Tipo de Carta</label>
+                                <select class="form-select" id="edit-tipo-carta" name="tipo_carta" required>
+                                   {% for tipo in tipos_carta %}
+                                    <option value="{{ tipo }}" {% if tipo == tipo_carta %}selected{% endif %}>{{ tipo }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit-telefone" class="form-label">Telefone</label>
+                                <input type="text" class="form-control" id="edit-telefone" name="telefone" required />
+                            </div>
+                            <div class="mb-3">
+                                <label for="edit-outras-inf" class="form-label">Outras Informações</label>
+                                <textarea class="form-control" id="edit-outras-inf" name="outras_inf" required></textarea>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-brand" id="saveEditCarta">Salvar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Função para obter o CSRF Token
+        function getCsrfToken() {
+            const cookie = document.cookie.split(';').find(c => c.trim().startsWith('csrftoken='));
+            if (!cookie) {
+                console.error('CSRF token not found in cookies.');
+                showToast('errorToast', 'CSRF token não encontrado.');
+                return null;
+            }
+            return decodeURIComponent(cookie.split('=')[1]);
+        }
+        const csrfToken = getCsrfToken();
+
+        // Função para exibir toast
+        function showToast(toastId, message) {
+            console.log(`Exibindo toast: ${toastId} - ${message}`);
+            const toastElement = document.getElementById(toastId);
+            if (toastElement) {
+                toastElement.querySelector('.toast-body').textContent = message;
+                const toast = new bootstrap.Toast(toastElement, { delay: 5000 });
+                toast.show();
+            } else {
+                console.error(`Elemento toast não encontrado: ${toastId}`);
+            }
+        }
+
+        // Função para mostrar/esconder loading
+        function showLoading(show = true) {
+            console.log(show ? 'Mostrando overlay de carregamento' : 'Escondendo overlay de carregamento');
+            document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+        }
+
+        // Função para alternar o menu
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        if (menuToggle && sidebar) {
+            menuToggle.addEventListener('click', () => {
+                console.log('Alternando sidebar');
+                sidebar.classList.toggle('open');
+                sidebar.classList.toggle('closed');
+            });
+        } else {
+            console.error('Elementos de menu ou sidebar não encontrados.');
+        }
+
+        // Função para animar contagem
+        function animateCount(element, target, duration = 1000) {
+            const start = parseFloat(element.dataset.value) || 0;
+            const end = Math.round(target);
+            const increment = (end - start) / (duration / 16);
+            let current = start;
+            const step = () => {
+                current += increment;
+                if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                    current = end;
+                } else {
+                    requestAnimationFrame(step);
+                }
+                element.textContent = Math.round(current);
+                element.dataset.value = current;
+            };
+            requestAnimationFrame(step);
+        }
+
+        // Função para atualizar dashboard
+        function updateDashboard(data) {
+            console.log('Dados recebidos para o dashboard:', data);
+            if (!data.cartas || !Array.isArray(data.cartas)) {
+                console.error('Cartas não encontradas ou formato inválido:', data.cartas);
+                showToast('errorToast', 'Erro: Dados de cartas inválidos.');
+                return;
+            }
+
+            const viewType = document.querySelector('.view-toggle-btn.active').dataset.view;
+            let totalPendentes = data.total_pendentes || 0;
+            let totalFeitas = data.total_feitas || 0;
+            let totalGeral = data.total_geral || 0;
+
+            const tiposData = {};
+            const datasData = {};
+
+            data.cartas.forEach(carta => {
+                const tipo = carta.tipo_carta || 'Desconhecido';
+                if (!tiposData[tipo]) {
+                    tiposData[tipo] = { count: 0 };
+                }
+                tiposData[tipo].count++;
+
+                const dataSolicitacao = carta.data_solicitacao ? carta.data_solicitacao.split(' ')[0] : 'Sem Data';
+                if (!datasData[dataSolicitacao]) {
+                    datasData[dataSolicitacao] = { count: 0 };
+                }
+                datasData[dataSolicitacao].count++;
+            });
+
+            console.log('Total Pendentes:', totalPendentes);
+            console.log('Total Feitas:', totalFeitas);
+            console.log('Total Geral:', totalGeral);
+            console.log('Tipos Data:', tiposData);
+            console.log('Datas Data:', datasData);
+
+            animateCount(document.getElementById('total-pendentes'), totalPendentes);
+            animateCount(document.getElementById('total-feitas'), totalFeitas);
+            animateCount(document.getElementById('total-geral'), totalGeral);
+
+            const ctx = document.getElementById('cartaChart').getContext('2d');
+            let labels, countsData;
+            if (viewType === 'tipo') {
+                labels = Object.keys(tiposData);
+                countsData = labels.map(label => tiposData[label].count);
+                document.querySelector('.chart-container h3').textContent = 'Cartas Pendentes por Tipo';
+            } else {
+                labels = Object.keys(datasData);
+                countsData = labels.map(label => datasData[label].count);
+                document.querySelector('.chart-container h3').textContent = 'Cartas Pendentes por Data de Solicitação';
+            }
+
+            if (window.cartaChartInstance) {
+                window.cartaChartInstance.destroy();
+            }
+            window.cartaChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: `Cartas por ${viewType === 'tipo' ? 'Tipo' : 'Data de Solicitação'}`,
+                            data: countsData,
+                            backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#e2e8f0' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: { size: 14, family: 'Poppins' },
+                                color: '#1e3a8a'
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: '#1e3a8a',
+                            titleFont: { family: 'Poppins' },
+                            bodyFont: { family: 'Poppins' },
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y}`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        // Função para filtrar cartas
+        function filterCartas(event) {
+            if (event) event.preventDefault();
+            const search = document.getElementById('searchInput').value || '';
+            const referencia = document.getElementById('referenciaFilter').value || '';
+            const tipo = document.getElementById('tipoFilter').value || '';
+            const dataFiltro = document.getElementById('dataFilter').value || '';
+            const chartLoader = document.getElementById('chart-loader');
+            const tableSection = document.getElementById('table-section');
+            const tableResponsive = document.querySelector('.table-responsive');
+            const cardList = document.querySelector('.card-list');
+            const noDataMessage = document.getElementById('no-data-message');
+            chartLoader.style.display = 'block';
+            showLoading(true);
+
+            fetch(`{% url 'webiel:cartas_pendentes' %}?search=${encodeURIComponent(search)}&referencia=${encodeURIComponent(referencia)}&tipo=${encodeURIComponent(tipo)}&data=${encodeURIComponent(dataFiltro)}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(`Erro na resposta do servidor: ${text}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                chartLoader.style.display = 'none';
+                showLoading(false);
+                const tbody = document.querySelector('#cartasTable tbody');
+                if (data.success && data.cartas && data.cartas.length > 0) {
+                    if (tbody) {
+                        tbody.innerHTML = '';
+                        data.cartas.forEach(carta => {
+                            const row = document.createElement('tr');
+                            row.setAttribute('data-carta-id', carta.id);
+                            row.innerHTML = `
+                                <td>${carta.referencia || '-'}</td>
+                                <td>${carta.nome || '-'}</td>
+                                <td>${carta.email || '-'}</td>
+                                <td>${carta.destino || '-'}</td>
+                                <td>${carta.objectivo || '-'}</td>
+                                <td>${carta.tipo_carta || '-'}</td>
+                                <td>${carta.telefone || '-'}</td>
+                                <td>${carta.data_solicitacao || '-'}</td>
+                                <td>
+                                    <div class="actions-container">
+                                        <span class="status-icon text-warning mark-done" title="Marcar como concluída" data-id="${carta.id}">
+                                            <i class="bi bi-hourglass-split"></i>
+                                        </span>
+                                        <span class="status-icon text-primary edit-icon" title="Editar" data-id="${carta.id}" data-bs-toggle="modal" data-bs-target="#editCartaModal">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </span>
+                                        <span class="status-icon text-danger delete-icon" title="Deletar" data-id="${carta.id}">
+                                            <i class="bi bi-trash"></i>
+                                        </span>
+                                        <span class="status-icon text-info view-icon" title="Visualizar" data-id="${carta.id}" data-bs-toggle="modal" data-bs-target="#viewCartaModal">
+                                            <i class="bi bi-eye"></i>
+                                        </span>
+                                    </div>
+                                </td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    }
+                    if (cardList) {
+                        cardList.innerHTML = '';
+                        data.cartas.forEach(carta => {
+                            const card = document.createElement('div');
+                            card.className = 'card-carta';
+                            card.setAttribute('data-carta-id', carta.id);
+                            card.innerHTML = `
+                                <div class="card-title">${carta.nome || '-'} (${carta.referencia || '-'})</div>
+                                <div class="card-text"><strong>Referência:</strong> ${carta.referencia || '-'}</div>
+                                <div class="card-text"><strong>Email:</strong> ${carta.email || '-'}</div>
+                                <div class="card-text"><strong>Destino:</strong> ${carta.destino || '-'}</div>
+                                <div class="card-text"><strong>Objetivo:</strong> ${carta.objectivo || '-'}</div>
+                                <div class="card-text"><strong>Tipo:</strong> ${carta.tipo_carta || '-'}</div>
+                                <div class="card-text"><strong>Telefone:</strong> ${carta.telefone || '-'}</div>
+                                <div class="card-text"><strong>Data Solicitação:</strong> ${carta.data_solicitacao || '-'}</div>
+                                <div class="card-text">
+                                    <strong>Ações:</strong>
+                                    <div class="actions-container">
+                                        <span class="status-icon text-warning mark-done" title="Marcar como concluída" data-id="${carta.id}">
+                                            <i class="bi bi-hourglass-split"></i>
+                                        </span>
+                                        <span class="status-icon text-primary edit-icon" title="Editar" data-id="${carta.id}" data-bs-toggle="modal" data-bs-target="#editCartaModal">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </span>
+                                        <span class="status-icon text-danger delete-icon" title="Deletar" data-id="${carta.id}">
+                                            <i class="bi bi-trash"></i>
+                                        </span>
+                                        <span class="status-icon text-info view-icon" title="Visualizar" data-id="${carta.id}" data-bs-toggle="modal" data-bs-target="#viewCartaModal">
+                                            <i class="bi bi-eye"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            `;
+                            cardList.appendChild(card);
+                        });
+                    }
+                    tableResponsive.style.display = 'block';
+                    cardList.style.display = 'block';
+                    noDataMessage.style.display = 'none';
+                } else {
+                    { const tb = document.querySelector('#cartasTable tbody'); if (tb) tb.innerHTML = ''; }
+                    if (cardList) cardList.innerHTML = '';
+                    tableResponsive.style.display = 'none';
+                    cardList.style.display = 'none';
+                    noDataMessage.style.display = 'block';
+                }
+                updateDashboard(data);
+            })
+            .catch(error => {
+                chartLoader.style.display = 'none';
+                showLoading(false);
+                console.error('Erro no filtro:', error);
+                showToast('errorToast', `Erro ao filtrar cartas: ${error.message}`);
+                { const tb = document.querySelector('#cartasTable tbody'); if (tb) tb.innerHTML = ''; }
+                if (cardList) cardList.innerHTML = '';
+                tableResponsive.style.display = 'none';
+                cardList.style.display = 'none';
+                noDataMessage.style.display = 'block';
+            });
+        }
+
+        // Ações de Marcar como Concluída
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.mark-done')) {
+                const icon = e.target.closest('.mark-done');
+                const cartaId = icon.getAttribute('data-id');
+                const row = document.querySelector(`tr[data-carta-id="${cartaId}"]`);
+                const card = document.querySelector(`.card-carta[data-carta-id="${cartaId}"]`);
+                showLoading(true);
+                fetch("{% url 'webiel:marcar_feita' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({ id: cartaId })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showLoading(false);
+                    if (data.status === 'success') {
+                        showToast('successToast', 'Carta marcada como concluída!');
+                        if (row) row.remove();
+                        if (card) card.remove();
+                        const totalPendentes = parseInt(document.getElementById('total-pendentes').textContent);
+                        const totalFeitas = parseInt(document.getElementById('total-feitas').textContent);
+                        animateCount(document.getElementById('total-pendentes'), totalPendentes - 1);
+                        animateCount(document.getElementById('total-feitas'), totalFeitas + 1);
+                        if (!document.querySelector('#cartasTable tbody tr') && !document.querySelector('.card-carta')) {
+                            document.querySelector('.table-responsive').style.display = 'none';
+                            document.querySelector('.card-list').style.display = 'none';
+                            document.getElementById('no-data-message').style.display = 'block';
+                        }
+                        filterCartas();
+                    } else {
+                        showToast('errorToast', 'Erro ao marcar a carta como concluída.');
+                    }
+                })
+                .catch(error => {
+                    showLoading(false);
+                    showToast('errorToast', 'Erro ao marcar a carta como concluída.');
+                });
+            }
+        });
+
+        // Ações de Deletar
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.delete-icon')) {
+                if (!confirm('Tem certeza que deseja deletar esta carta?')) return;
+                const icon = e.target.closest('.delete-icon');
+                const cartaId = icon.getAttribute('data-id');
+                const row = document.querySelector(`tr[data-carta-id="${cartaId}"]`);
+                const card = document.querySelector(`.card-carta[data-carta-id="${cartaId}"]`);
+                showLoading(true);
+                fetch(`/deletar-carta/${cartaId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({ id: cartaId })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showLoading(false);
+                    if (data.status === 'success') {
+                        showToast('successToast', 'Carta deletada com sucesso!');
+                        if (row) row.remove();
+                        if (card) card.remove();
+                        const totalPendentes = parseInt(document.getElementById('total-pendentes').textContent);
+                        const totalGeral = parseInt(document.getElementById('total-geral').textContent);
+                        animateCount(document.getElementById('total-pendentes'), totalPendentes - 1);
+                        animateCount(document.getElementById('total-geral'), totalGeral - 1);
+                        if (!document.querySelector('#cartasTable tbody tr') && !document.querySelector('.card-carta')) {
+                            document.querySelector('.table-responsive').style.display = 'none';
+                            document.querySelector('.card-list').style.display = 'none';
+                            document.getElementById('no-data-message').style.display = 'block';
+                        }
+                        filterCartas();
+                    } else {
+                        showToast('errorToast', 'Erro ao deletar a carta.');
+                    }
+                })
+                .catch(error => {
+                    showLoading(false);
+                    showToast('errorToast', 'Erro ao deletar a carta.');
+                });
+            }
+        });
+
+        // Ações de Visualizar
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.view-icon')) {
+                const icon = e.target.closest('.view-icon');
+                const cartaId = icon.getAttribute('data-id');
+                showLoading(true);
+                fetch(`/visualizar-carta/${cartaId}/`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showLoading(false);
+                    if (data.status === 'success') {
+                        document.getElementById('modal-referencia').textContent = data.carta.referencia || '-';
+                        document.getElementById('modal-nome').textContent = data.carta.nome || '-';
+                        document.getElementById('modal-email').textContent = data.carta.email || '-';
+                        document.getElementById('modal-destino').textContent = data.carta.destino || '-';
+                        document.getElementById('modal-objetivo').textContent = data.carta.objectivo || '-';
+                        document.getElementById('modal-tipo').textContent = data.carta.tipo_carta || '-';
+                        document.getElementById('modal-telefone').textContent = data.carta.telefone || '-';
+                        document.getElementById('modal-data-solicitacao').textContent = data.carta.data_solicitacao || '-';
+                        document.getElementById('modal-outras-inf').textContent = data.carta.outras_inf || '-';
+                    } else {
+                        showToast('errorToast', 'Erro ao carregar os detalhes da carta.');
+                    }
+                })
+                .catch(error => {
+                    showLoading(false);
+                    showToast('errorToast', 'Erro ao carregar os detalhes da carta.');
+                });
+            }
+        });
+
+        // Ações de Editar
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.edit-icon')) {
+                const icon = e.target.closest('.edit-icon');
+                const cartaId = icon.getAttribute('data-id');
+                showLoading(true);
+                fetch(`/visualizar-carta/${cartaId}/`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showLoading(false);
+                    if (data.status === 'success') {
+                        document.getElementById('edit-carta-id').value = cartaId;
+                        document.getElementById('edit-nome').value = data.carta.nome || '';
+                        document.getElementById('edit-email').value = data.carta.email || '';
+                        document.getElementById('edit-destino').value = data.carta.destino || '';
+                        document.getElementById('edit-objetivo').value = data.carta.objectivo || '';
+                        document.getElementById('edit-tipo-carta').value = data.carta.tipo_carta || '';
+                        document.getElementById('edit-telefone').value = data.carta.telefone || '';
+                        document.getElementById('edit-outras-inf').value = data.carta.outras_inf || '';
+                    } else {
+                        showToast('errorToast', 'Erro ao carregar os dados da carta para edição.');
+                    }
+                })
+                .catch(error => {
+                    showLoading(false);
+                    showToast('errorToast', 'Erro ao carregar os dados da carta para edição.');
+                });
+            }
+        });
+
+        document.getElementById('saveEditCarta').addEventListener('click', function() {
+            const form = document.getElementById('editCartaForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            const cartaId = data.id;
+            showLoading(true);
+            fetch(`/editar-carta/${cartaId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                if (data.status === 'success') {
+                    showToast('successToast', 'Carta editada com sucesso!');
+                    const row = document.querySelector(`tr[data-carta-id="${cartaId}"]`);
+                    const card = document.querySelector(`.card-carta[data-carta-id="${cartaId}"]`);
+                    if (row) {
+                        row.cells[0].textContent = data.carta.referencia || '-';
+                        row.cells[1].textContent = data.carta.nome || '-';
+                        row.cells[2].textContent = data.carta.email || '-';
+                        row.cells[3].textContent = data.carta.destino || '-';
+                        row.cells[4].textContent = data.carta.objectivo || '-';
+                        row.cells[5].textContent = data.carta.tipo_carta || '-';
+                        row.cells[6].textContent = data.carta.telefone || '-';
+                        row.cells[7].textContent = data.carta.data_solicitacao || '-';
+                    }
+                    if (card) {
+                        card.querySelector('.card-title').textContent = `${data.carta.nome || '-'} (${data.carta.referencia || '-'})`;
+                        card.querySelectorAll('.card-text')[0].innerHTML = `<strong>Referência:</strong> ${data.carta.referencia || '-'}`;
+                        card.querySelectorAll('.card-text')[1].innerHTML = `<strong>Email:</strong> ${data.carta.email || '-'}`;
+                        card.querySelectorAll('.card-text')[2].innerHTML = `<strong>Destino:</strong> ${data.carta.destino || '-'}`;
+                        card.querySelectorAll('.card-text')[3].innerHTML = `<strong>Objetivo:</strong> ${data.carta.objectivo || '-'}`;
+                        card.querySelectorAll('.card-text')[4].innerHTML = `<strong>Tipo:</strong> ${data.carta.tipo_carta || '-'}`;
+                        card.querySelectorAll('.card-text')[5].innerHTML = `<strong>Telefone:</strong> ${data.carta.telefone || '-'}`;
+                        card.querySelectorAll('.card-text')[6].innerHTML = `<strong>Data Solicitação:</strong> ${data.carta.data_solicitacao || '-'}`;
+                    }
+                    bootstrap.Modal.getInstance(document.getElementById('editCartaModal')).hide();
+                    filterCartas();
+                } else {
+                    showToast('errorToast', 'Erro ao editar a carta.');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                showToast('errorToast', 'Erro ao editar a carta.');
+            });
+        });
+
+        // Adicionar eventos aos filtros
+        document.getElementById('filterForm').addEventListener('submit', filterCartas);
+        document.getElementById('searchInput').addEventListener('input', filterCartas);
+        document.getElementById('referenciaFilter').addEventListener('input', filterCartas);
+        document.getElementById('tipoFilter').addEventListener('change', filterCartas);
+        document.getElementById('dataFilter').addEventListener('change', filterCartas);
+        document.getElementById('clearFilters').addEventListener('click', () => {
+            console.log('Limpando filtros');
+            document.getElementById('searchInput').value = '';
+            document.getElementById('referenciaFilter').value = '';
+            document.getElementById('tipoFilter').value = '';
+            document.getElementById('dataFilter').value = '';
+            filterCartas();
+        });
+
+        // Alternar visualização
+        document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                console.log(`Alternando visualização para: ${btn.dataset.view}`);
+                document.querySelectorAll('.view-toggle-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filterCartas();
+            });
+        });
+
+        // Mostrar mensagem de toast e inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Página carregada');
+            {% for message in messages %}
+                {% if message.tags == 'success' %}
+                    showToast('successToast', '{{ message }}');
+                {% elif message.tags == 'error' %}
+                    showToast('errorToast', '{{ message }}');
+                {% endif %}
+            {% endfor %}
+
+            // Logout automático após 5 minutos de inatividade
+            let inactivityTimeout;
+            const inactivityTime = 5 * 60 * 1000;
+
+            function resetInactivityTimer() {
+                console.log('Resetando temporizador de inatividade');
+                clearTimeout(inactivityTimeout);
+                inactivityTimeout = setTimeout(() => {
+                    console.log('Executando logout por inatividade');
+                    window.location.href = "{% url 'webiel:logout' %}";
+                }, inactivityTime);
+            }
+
+            ['click', 'mousemove', 'keydown', 'scroll', 'touchstart'].forEach(event => {
+                document.addEventListener(event, resetInactivityTimer, true);
+            });
+
+            resetInactivityTimer();
+
+            // Carregar iniciais
+            filterCartas();
+        });
+    </script>
+</body>
+</html>

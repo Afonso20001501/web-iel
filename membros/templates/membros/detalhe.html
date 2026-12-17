@@ -1,0 +1,60 @@
+{% extends 'membros/base.html' %}
+{% block title %}{{ membro.nome }} — Ficha de membro{% endblock %}
+{% block mainclass %}narrow{% endblock %}
+{% block content %}
+<div class="row-between no-print" style="align-items:center">
+  <a href="{% url 'membros:lista' %}" class="btn btn-ghost btn-sm">← Voltar</a>
+  <div class="acoes">
+    {% if pode_gerir %}
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">Imprimir / PDF</button>
+      <a class="btn btn-outline btn-sm" href="{% url 'membros:word' membro.pk %}">Word (.docx)</a>
+      <a class="btn btn-primary btn-sm" href="{% url 'membros:editar' membro.pk %}">Editar</a>
+    {% endif %}
+    {% if e_admin %}
+      <form class="inline" method="post" action="{% url 'membros:apagar' membro.pk %}" onsubmit="return confirm('Apagar a ficha de {{ membro.nome|escapejs }}?')">{% csrf_token %}
+        <button class="btn btn-danger btn-sm" type="submit">Apagar</button></form>
+    {% endif %}
+  </div>
+</div>
+
+{% if membro.pendente %}
+<div class="msg no-print" style="margin-top:1rem;background:var(--gold-soft);border-color:var(--gold);display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap">
+  <span><span class="tag tag-gold" style="background:var(--card)">Por aprovar</span> Esta ficha ainda não foi aprovada pelo administrador.</span>
+  {% if pode_aprovar %}<form method="post" action="{% url 'membros:aprovar' membro.pk %}" class="inline">{% csrf_token %}<button class="btn btn-primary btn-sm">Aprovar ficha</button></form>{% endif %}
+</div>
+{% elif pode_aprovar %}
+<form method="post" action="{% url 'membros:aprovar' membro.pk %}" class="no-print" style="margin-top:.75rem;text-align:right">{% csrf_token %}
+  <input type="hidden" name="aprovado" value="0"><button class="btn btn-ghost btn-sm" type="submit">Devolver a «por aprovar»</button></form>
+{% endif %}
+
+{% if e_equipa %}
+<section class="card pad no-print" style="margin-top:1rem">
+  <div class="row-between" style="align-items:center">
+    <div>
+      <h3 class="display" style="font-size:1rem">Situação na igreja</h3>
+      <p style="margin:.25rem 0 0"><span class="tag {% if membro.situacao == 'activo' %}tag-gold{% else %}tag-wine{% endif %}">{{ membro.get_situacao_display }}</span>
+        {% if membro.situacao_desde %}<span class="muted" style="font-size:.82rem"> desde {{ membro.situacao_desde|date:"d/m/Y" }}</span>{% endif %}
+        {% if membro.situacao_motivo %}<span class="muted" style="font-size:.82rem"> · {{ membro.situacao_motivo }}</span>{% endif %}
+        {% if membro.origem == 'site' %}<span class="tag tag-gold">Ficha preenchida pelo membro</span>{% endif %}</p>
+    </div>
+    <form method="post" action="{% url 'membros:definir_situacao' membro.pk %}" style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">{% csrf_token %}
+      <select name="situacao" style="margin:0;width:auto">{% for v, l in membro.SITUACOES %}<option value="{{ v }}" {% if membro.situacao == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+      <input name="motivo" placeholder="Motivo (opcional)" value="{{ membro.situacao_motivo }}" style="margin:0;width:14rem;max-width:100%">
+      <button class="btn btn-outline btn-sm" type="submit">Guardar</button>
+    </form>
+  </div>
+</section>
+{% endif %}
+
+<section class="card pad no-print" style="margin-top:1rem">
+  <div style="display:flex;gap:1rem;align-items:center">
+    {% if membro.foto %}<img class="avatar" style="width:3.5rem;height:3.5rem" src="{{ membro.foto.url }}" alt="Fotografia de {{ membro.nome }}">{% endif %}
+    <h2 class="display" style="font-size:1.15rem;font-weight:600">{{ membro.nome }}</h2>
+  </div>
+  <dl class="resumo">
+    {% for rotulo, valor in resumo %}<div><dt>{{ rotulo }}</dt><dd>{{ valor }}</dd></div>{% endfor %}
+  </dl>
+</section>
+
+<div class="card" style="margin-top:1.5rem">{% include 'membros/_ficha.html' %}</div>
+{% endblock %}

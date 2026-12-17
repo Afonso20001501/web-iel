@@ -393,3 +393,58 @@ class Inscricao(models.Model):
 
     def get_prestacoes_pendentes(self):
         return self.prestacoes.filter(pago=False).count()
+
+class Transmissao(models.Model):
+    """Transmissão em direto / culto online mostrado na secção "Cultos Online" do site."""
+    titulo = models.CharField('Título', max_length=150, blank=True,
+                              help_text='Ex.: Culto de Domingo. Opcional.')
+    url = models.URLField('Link do YouTube', max_length=300)
+    video_id = models.CharField(max_length=20, editable=False)
+    activo = models.BooleanField('Mostrar no site', default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Transmissão'
+        verbose_name_plural = 'Transmissões'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.titulo or self.url
+
+    @classmethod
+    def em_destaque(cls):
+        """A transmissão activa mais recente (a que o site mostra)."""
+        return cls.objects.filter(activo=True).exclude(video_id='').first()
+
+
+class DedicacaoCrianca(models.Model):
+    """Inscrição (feita no site) para a cerimónia de Dedicação de Crianças."""
+    ESTADOS = [('pendente', 'Por confirmar'), ('confirmada', 'Confirmada'), ('realizada', 'Realizada'),
+               ('cancelada', 'Cancelada')]
+    nome_crianca = models.CharField('Nome da criança', max_length=255)
+    data_nascimento = models.DateField('Data de nascimento')
+    genero = models.CharField('Género', max_length=20, choices=[('Masculino', 'Masculino'), ('Feminino', 'Feminino')])
+    local_nascimento = models.CharField('Local de nascimento', max_length=255, blank=True)
+    pai = models.CharField('Nome do pai', max_length=255, blank=True)
+    mae = models.CharField('Nome da mãe', max_length=255, blank=True)
+    responsavel = models.CharField('Nome do responsável pela inscrição', max_length=255)
+    telefone = models.CharField('Telefone / WhatsApp', max_length=60)
+    email = models.EmailField('E-mail', blank=True)
+    morada = models.CharField('Morada', max_length=255, blank=True)
+    pais_membros = models.CharField('Os pais são membros da igreja?', max_length=10,
+                                    choices=[('Sim', 'Sim'), ('Não', 'Não')], default='Sim')
+    igreja_origem = models.CharField('Igreja que frequentam', max_length=255, blank=True)
+    observacoes = models.TextField('Observações', blank=True)
+    estado = models.CharField(max_length=12, choices=ESTADOS, default='pendente', db_index=True)
+    data_cerimonia = models.DateField('Data da cerimónia', null=True, blank=True)
+    nota_interna = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Dedicação de criança'
+        verbose_name_plural = 'Dedicações de crianças'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.nome_crianca

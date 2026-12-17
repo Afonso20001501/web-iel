@@ -10,6 +10,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="{% static 'webiel/img/icons/logo.png' %}"/>
     <link rel="stylesheet" href="{% static 'webiel/css/style_admin.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'webiel/css/painel.css' %}?v=3">
 
 </head>
 
@@ -26,27 +29,7 @@
     </button>
 
     <!-- Sidebar -->
-    <div class="sidebar" id="sidebar">
-        <h4 class="text-center mb-4">Menu</h4>
-        <a href="{% url 'webiel:dashboard' %}"><i class="bi bi-envelope me-2"></i> Cartas</a>
-        <a href="{% url 'webiel:cartas_recebidas' %}"><i class="bi bi-check-circle-fill me-2"></i> Cartas Recebidas</a>
-        <a href="{% url 'webiel:publicacao_criar' %}"><i class="bi bi-pencil-square me-2"></i> Cria Publicação</a>
-        <a href="{% url 'webiel:criar_foto' %}"><i class="bi bi-camera me-2"></i> Upload de Fotos</a>
-        <a href="{% url 'webiel:nubentes' %}" class="active"><i class="bi bi-people-fill me-2"></i> Nubentes</a>
-        <a href="{% url 'webiel:banco_de_alimentacao' %}"><i class="bi bi-database-fill me-2"></i> Banco de Alimentação</a>
-        <a href="{% url 'webiel:mensagens_newsletter' %}"><i class="bi bi-envelope-paper me-2"></i> Mensagens e Newsletter</a>
-        <a href="{% url 'webiel:inscricoes' %}"><i class="bi bi-check-circle-fill me-2"></i> Inscrições Feitas</a>
-        <div class="footer-bottom text-center">
-            <p class="mb-0">
-                Copyright © <script>document.write(new Date().getFullYear());</script> |
-                Todos os Direitos Reservados - IEL | Created by
-                <a id="afonso" href="https://api.whatsapp.com/send?phone=245934038572" target="_blank"
-                 style="color: #fff; text-decoration: none;">
-                    <i class="bi bi-heart-fill"></i> Afonso Miqueias
-                </a>
-            </p>
-        </div>
-    </div>
+    {% include 'webiel/partials/admin_header.html' %}
 
     <!-- Main Content -->
     <div class="content">
@@ -56,8 +39,8 @@
                 <h2 class="text-primary">Lista de Nubentes</h2>
                 <div>
                     <p class="text-muted mb-0">
-                        Bem-vindo, <strong>{{ user.username }}</strong> |
-                        <a href="{% url 'webiel:logout' %}" class="btn btn-sm btn-outline-danger">Sair</a>
+                        Bem-vindo, <strong>{{ user.username }}</strong> 
+                        
                     </p>
                 </div>
             </div>

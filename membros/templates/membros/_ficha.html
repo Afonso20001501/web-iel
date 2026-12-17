@@ -1,0 +1,52 @@
+{% comment %}Ficha de membro formatada, fiel ao documento oficial. Requer: membro, data_extenso.{% endcomment %}
+{% load ficha_tags %}
+<article class="ficha">
+  <header>
+    <h1>União de Igrejas Evangélicas de Angola (U.I.E.A)</h1>
+    <p>Igreja Evangélica d {% L membro.igreja_local '16rem' %}</p>
+    <h2>Ficha de Membro Nº {% L membro.ficha_numero '6rem' %}</h2>
+    {% if membro.foto %}<img class="foto" src="{{ membro.foto.url }}" alt="Fotografia de {{ membro.nome }}">{% endif %}
+  </header>
+
+  <h3>Parte I – Identificação</h3>
+  <div>
+    <p><b>Nome:</b> {% L membro.nome '22rem' %} <b>Género:</b> {% L membro.genero '6rem' %} <b>Estado Civil:</b> {% L membro.estado_civil '8rem' %}</p>
+    <p><b>Cônjuge:</b> {% L membro.conjuge '16rem' %} <b>Data do Matrimónio:</b> {% L membro.data_matrimonio|date:'d/m/Y' '8rem' %}</p>
+    <p><b>Filiação:</b> {% L membro.filiacao_pai '14rem' %} <b>e</b> {% L membro.filiacao_mae '14rem' %}</p>
+    <p><b>Profissão:</b> {% L membro.profissao '12rem' %} <b>Situação profissional actual:</b> {% L membro.situacao_profissional '12rem' %}</p>
+    <p><b>Local de trabalho:</b> {% L membro.local_trabalho '26rem' %}</p>
+    <p><b>Nível de Escolaridade:</b> {% L membro.escolaridade '12rem' %} <b>E-mail:</b> {% L membro.email '14rem' %}</p>
+    <p><b>Whatsapp:</b> {% L membro.whatsapp '9rem' %} <b>Facebook:</b> {% L membro.facebook '9rem' %} <b>Instagram:</b> {% L membro.instagram '9rem' %}</p>
+    <p><b>Nº do B.I.:</b> {% L membro.numero_bi '12rem' %} <b>Número de agregado familiar:</b> {% L membro.agregado_familiar '4rem' %} <b>(Quantas crianças?</b> {% L membro.quantas_criancas '4rem' %} <b>)</b></p>
+    <p><b>Com quem vive?</b> {% L membro.com_quem_vive '24rem' %}</p>
+    <p><b>Data de nascimento:</b> {% L membro.data_nascimento|date:'d/m/Y' '8rem' %} <b>Local:</b> {% L membro.local_nascimento '16rem' %}</p>
+    <p><b>Data de baptismo:</b> {% L membro.data_baptismo|date:'d/m/Y' '8rem' %} <b>Local de baptismo:</b> {% L membro.local_baptismo '10rem' %} <b>Igreja:</b> {% L membro.igreja_baptismo '10rem' %}</p>
+    <p><b>Frequenta a igreja desde:</b> {% L membro.frequenta_desde|date:'d/m/Y' '8rem' %}</p>
+    <p><b>Apresentou algum documento ou carta de transferência?</b> {% SN membro.apresentou_documento %}</p>
+    <p><b>Morada:</b> {% L membro.morada '10rem' %} <b>Rua:</b> {% L membro.rua '10rem' %} <b>Telefone:</b> {% L membro.telefone '7rem' %} / {% L membro.telefone2 '7rem' %}</p>
+    <p><b>Detalhes da morada:</b> {% L membro.detalhes_morada '26rem' %}</p>
+  </div>
+
+  <h3>Parte II – Testemunho / Vida Cristã</h3>
+  <div>
+    <p><b>Actividade específica na igreja:</b> {% L membro.atividade_igreja '18rem' %} <i>(diácono, corista, zelador, professor de EBD, EBC, etc.)</i></p>
+    <p><b>Frequentou algum curso bíblico?</b> {% SN membro.curso_biblico %} <b>. Qual?</b> {% L membro.curso_biblico_qual '14rem' %}</p>
+    <p><b>O que gostaria de fazer?</b> {% L membro.gostaria_fazer '22rem' %}</p>
+    <p><b>É dizimista regular:</b> {% SN membro.dizimista %}</p>
+    <p><b>O cônjuge é:</b> {% L membro.conjuge_estado '12rem' %} <i>(membro, catecúmeno, ouvinte, ateu)</i> <b>e frequenta os cultos na igreja:</b> {% L membro.conjuge_frequenta '6rem' %}</p>
+    <p><b>Há cultos domésticos no lar?</b> {% SN membro.cultos_domesticos %} <b>Dias e horas de semana:</b> {% L membro.dias_horas '14rem' %}</p>
+    <p><b>Participantes:</b> {% L membro.participantes '24rem' %}</p>
+    <p><b>Tem assistido os seguintes programas da igreja:</b> {% L membro.programas_texto '24rem' %}</p>
+    <p><b>É pontual:</b> {% SN membro.pontual %}</p>
+    <p><b>Programas que nunca participou ou que não participa com regularidade:</b> {% L membro.programas_nao_participa '22rem' %}</p>
+    <p><b>Motivos:</b> {% L membro.motivos '22rem' %} <i>(falta de interesse, falta de tempo, etc.)</i></p>
+    <p><b>Outros meios que conhece para o crescimento espiritual:</b> {% L membro.outros_meios '22rem' %}</p>
+    <p><b>Gostaria de ter visitas de Estudos Bíblicos ou Cultos Domésticos?</b> {% SN membro.gostaria_visitas %}</p>
+    <p><b>Observações:</b> {% L membro.observacoes '24rem' %}</p>
+    <p class="pt"><b>Assinatura legível</b> {% L '' '20rem' %}</p>
+    <p>{% L membro.local_preenchimento '10rem' %}, aos {% L data_extenso '14rem' %}</p>
+    <p class="pt2">O Pastor {% L '' '12rem' %} O (A) Secretário (a) {% L '' '12rem' %}</p>
+  </div>
+
+  <footer>Ora, a fé é o firme fundamento das coisas que se esperam e a prova das coisas que não se vêem. Ora, sem fé é impossível agradar a Deus porque é necessário que aquele que se aproxima de Deus creia que ele existe e é galardoador dos que o buscam (Hebreus 11:1 e 6).</footer>
+</article>

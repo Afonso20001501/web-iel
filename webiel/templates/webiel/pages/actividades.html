@@ -1,0 +1,61 @@
+{% extends 'webiel/pages/painel_base.html' %}
+{% block titulo %}Actividades — {{ dep_nome }}{% endblock %}
+{% block conteudo %}
+<div class="pn-page">
+  <div>
+    <h2>Actividades dos Departamentos</h2>
+    <p>As actividades publicadas aparecem na página do departamento no site.</p>
+  </div>
+  <div class="pn-actions"><a href="{% url 'webiel:conteudo' %}" class="pn-btn"><i class="bi bi-arrow-left"></i> Conteúdo do Site</a></div>
+</div>
+
+<nav class="pn-tabs" aria-label="Departamentos">
+  {% for chave, nome, icone in departamentos %}
+    <a href="{% url 'webiel:actividades' chave %}" class="{% if chave == dep %}on{% endif %}"><i class="bi {{ icone }}"></i> {{ nome }}</a>
+  {% endfor %}
+</nav>
+
+<div class="pn-cols">
+  <section class="pn-card">
+    <div class="pn-card-h"><h3><small>{{ dep_nome|upper }}</small>{% if editando %}Editar actividade{% else %}Nova actividade{% endif %}</h3></div>
+    <form method="post" class="pn-form" novalidate>
+      {% csrf_token %}
+      {% for f in form %}
+        <div class="{% if f.name == 'atividade' or f.name == 'descricao' or f.name == 'local' %}full{% endif %}">
+          <label for="{{ f.id_for_label }}">{{ f.label }}</label>
+          {{ f }}
+          {% for e in f.errors %}<div class="err">{{ e }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="full acts">
+        <button class="pn-btn primary" type="submit"><i class="bi bi-check2-circle"></i> {% if editando %}Guardar alterações{% else %}Publicar actividade{% endif %}</button>
+        {% if editando %}<a class="pn-btn" href="{% url 'webiel:actividades' dep %}">Cancelar</a>{% endif %}
+      </div>
+    </form>
+  </section>
+
+  <section class="pn-card">
+    <div class="pn-card-h"><h3><small>PUBLICADAS</small>{{ dep_nome }}</h3><span>{{ itens|length }} actividade{{ itens|length|pluralize }}</span></div>
+    {% if itens %}
+    <div class="pn-table-wrap">
+      <table class="pn-table">
+        <thead><tr><th>Actividade</th><th>Data</th><th>Local</th><th></th></tr></thead>
+        <tbody>
+        {% for a in itens %}
+          <tr>
+            <td data-l="Actividade"><strong>{{ a.atividade }}</strong><br><small style="color:var(--ink-soft)">{{ a.presidente }}</small></td>
+            <td data-l="Data">{{ a.dataAtividade|date:"d/m/Y" }} · {{ a.horario|time:"H:i" }}</td>
+            <td data-l="Local">{{ a.local }}</td>
+            <td>
+              <a class="pn-btn sm" href="{% url 'webiel:actividade_editar' dep a.pk %}">Editar</a>
+              <form class="pn-inline" method="post" action="{% url 'webiel:actividade_apagar' dep a.pk %}" onsubmit="return confirm('Apagar esta actividade?')">{% csrf_token %}<button class="pn-btn sm danger" type="submit">Apagar</button></form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="pn-vazio"><i class="bi bi-info-circle"></i> Ainda não há actividades neste departamento.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

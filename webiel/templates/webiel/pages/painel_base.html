@@ -1,0 +1,21 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Painel{% endblock %} — Igreja Evangélica do Lubango</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="{% static 'webiel/img/icons/logo.png' %}"/>
+    <link rel="stylesheet" href="{% static 'webiel/css/painel.css' %}?v=3">
+</head>
+<body>
+{% include 'webiel/partials/admin_header.html' %}
+<main class="pn-wrap">
+  {% if messages %}<div class="pn-msgs">{% for m in messages %}<div class="pn-msg {% if m.tags == 'error' %}error{% endif %}" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}
+  {% block conteudo %}{% endblock %}
+  <p class="pn-foot">Igreja Evangélica do Lubango · U.I.E.A</p>
+</main>
+</body>
+</html>

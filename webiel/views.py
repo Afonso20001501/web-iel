@@ -2,10 +2,11 @@ from datetime import timedelta, timezone, datetime
 import logging
 from sqlite3 import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.generic.edit import FormView
 from django.views.generic import TemplateView, DetailView, UpdateView, DeleteView, CreateView,  View
 from django.core.paginator import Paginator
 from django.contrib import messages
-from .models import Atividade, BancoDeAlimentacao, Carta, CartaRecebida, Casamento, Category, Department, Devem, Homens, Inscricao, Mensagem, Mocidade, Musica, Newsletter, Noticia, Photo, Prestacao, Senhoras
+from .models import Adolescentes, Transmissao, Atividade, BancoDeAlimentacao, Carta, CartaRecebida, Casamento, Category, Department, Devem, Homens, Inscricao, Mensagem, Mocidade, Musica, Newsletter, Noticia, Photo, Prestacao, Senhoras
 from .forms import BancoForm, CasaForm, CartForm, MensForm, NewsForm, NoticiaForm, PhotoForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView
@@ -46,6 +47,8 @@ from datetime import date, datetime
 from .models import Inscricao, Atividade, Department
 import logging
 
+logger = logging.getLogger(__name__)
+
 
 
 class Home(TemplateView):     
@@ -67,6 +70,7 @@ class Home(TemplateView):
             'carta_form': CartForm(),
             'news_form': NewsForm(),
             'page_obj': page_obj, 
+            'transmissao': Transmissao.em_destaque(),
         })
         
         return context
@@ -375,7 +379,7 @@ class AdolescentesView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['noticias_recentes'] = Noticia.objects.filter(is_published=True).order_by('-id')
-        context['atividade_adolescente'] = Mocidade.objects.filter().order_by('-id')
+        context['atividade_adolescentes'] = Adolescentes.objects.filter().order_by('-dataAtividade', '-id')
         context['department'] = get_object_or_404(Department, slug=self.department_slug)
         context['photos'] = Photo.objects.filter(department=context['department']).order_by('-upload_date')
         context['banco_form'] = BancoForm()
@@ -533,7 +537,7 @@ class DepartmentView(TemplateView):
         context['photos'] = page_obj.object_list
 
         # Contexto existente (atividades, notícias, etc.)
-        context['atividade_adolescentes'] = []  # Substitua pela query de atividades
+        context['atividade_adolescentes'] = Adolescentes.objects.order_by('-dataAtividade', '-id')
         context['noticias_recentes'] = Noticia.objects.filter(is_published=True).order_by('-created_at')[:4]
         return context
     
@@ -800,7 +804,6 @@ def inscricao_create(request):
             'error': f'Ocorreu um erro ao processar sua inscrição: {str(e)}'
         }, status=500)    
 # View para buscar inscrição por nome ou referência
-logger = logging.getLogger(__name__)
 def search_inscricao(request):
     query = request.GET.get('query', '')
     if not query:
@@ -1008,7 +1011,6 @@ def lista_atividades(request):
     
 ############################ADMINISTRATIVO VIEWS#####################################
 
-logger = logging.getLogger(__name__)
 
 @csrf_exempt
 @login_required
@@ -1099,9 +1101,20 @@ def deletar_carta(request, carta_id):
     logger.warning(f"Método inválido para deletar_carta: {request.method}")
     return JsonResponse({'status': 'error', 'message': 'Método inválido'}, status=400)
 
-logger = logging.getLogger(__name__)
-class DashboardView(LoginRequiredMixin, ListView):
+class DashboardView(LoginRequiredMixin, TemplateView):
+    """Painel de gestão: indicadores, pendências e actividade recente de toda a igreja."""
     template_name = 'webiel/pages/dashboard.html'
+
+    def get_context_data(self, **kwargs):
+        from .dashboard import construir_painel
+        context = super().get_context_data(**kwargs)
+        context.update(construir_painel(self.request.user))
+        return context
+
+
+class CartasPendentesView(LoginRequiredMixin, ListView):
+    """Gestão das cartas pedidas pelo site e ainda por fazer (filtros, estado, edição)."""
+    template_name = 'webiel/pages/cartas_pendentes.html'
     model = Carta
     context_object_name = 'cartas'
     paginate_by = 10
@@ -1116,9 +1129,9 @@ class DashboardView(LoginRequiredMixin, ListView):
 
         if search:
             queryset = queryset.filter(
-                models.Q(nome__icontains=search) |
-                models.Q(email__icontains=search) |
-                models.Q(referencia__icontains=search)
+                Q(nome__icontains=search) |
+                Q(email__icontains=search) |
+                Q(referencia__icontains=search)
             )
         if tipo:
             queryset = queryset.filter(tipo_carta__iexact=tipo)
@@ -1177,7 +1190,6 @@ class DashboardView(LoginRequiredMixin, ListView):
                 return JsonResponse({'success': False, 'message': f'Erro interno: {str(e)}'}, status=500)
         return super().get(request, *args, **kwargs)
 
-logger = logging.getLogger(__name__)
 class CartasFeitasView(LoginRequiredMixin, ListView):
     template_name = 'webiel/pages/cartas_feitas.html'
     model = Carta
@@ -1207,9 +1219,9 @@ class CartasFeitasView(LoginRequiredMixin, ListView):
 
         if search:
             queryset = queryset.filter(
-                models.Q(nome__icontains=search) |
-                models.Q(email__icontains=search) |
-                models.Q(referencia__icontains=search)
+                Q(nome__icontains=search) |
+                Q(email__icontains=search) |
+                Q(referencia__icontains=search)
             )
         if tipo:
             queryset = queryset.filter(tipo_carta__iexact=tipo)
@@ -1234,7 +1246,6 @@ def custom_logout(request):
     messages.success(request, 'Você saiu com Sucesso!')
     return redirect('webiel:login')
 
-logger = logging.getLogger(__name__)
 class CriarPublicacaoView(LoginRequiredMixin, CreateView):
     model = Noticia
     form_class = NoticiaForm
@@ -1303,7 +1314,6 @@ class CriarPublicacaoView(LoginRequiredMixin, CreateView):
             messages.error(self.request, 'Erro ao criar a publicação. Verifique os campos e tente novamente.')
             return super().form_invalid(form)
 
-logger = logging.getLogger(__name__)
 class PublicacoesListView(LoginRequiredMixin, ListView):
     model = Noticia
     template_name = 'webiel/pages/publicacoes.html'
@@ -1348,7 +1358,6 @@ class PublicacoesListView(LoginRequiredMixin, ListView):
         logger.debug(f"Contexto enviado: {len(context['categorias'])} categorias carregadas")
         return context
 
-logger = logging.getLogger(__name__)
 class EditarPublicacaoView(LoginRequiredMixin, UpdateView):
     model = Noticia
     form_class = NoticiaForm
@@ -1423,24 +1432,20 @@ class DeletarPublicacaoView(LoginRequiredMixin, DeleteView):
                 'message': f'Erro ao excluir: {str(e)}'
             }, status=500)
 
-logger = logging.getLogger(__name__)        
-class CriarFotoView(LoginRequiredMixin, CreateView):
-    model = Photo
+class CriarFotoView(LoginRequiredMixin, FormView):
+    """Envio de várias fotos (até 5) de uma só vez para um departamento."""
     form_class = PhotoForm
     template_name = 'webiel/pages/criar_foto.html'
     success_url = reverse_lazy('webiel:criar_foto')
 
     def form_valid(self, form):
-        if self.request.user.is_authenticated:
-            form.instance.author = self.request.user
-        else:
-            form.instance.author = None  # Fallback, though LoginRequiredMixin should prevent this
-        response = super().form_valid(form)
-        messages.success(self.request, 'Foto enviada com sucesso!')
-        return response
+        fotos = form.save()
+        messages.success(self.request, '%d foto%s enviada%s com sucesso!' % (len(fotos), '' if len(fotos) == 1 else 's', '' if len(fotos) == 1 else 's'))
+        return super().form_valid(form)
 
     def form_invalid(self, form):
-        messages.error(self.request, 'Erro ao enviar a foto. Verifique os campos e tente novamente.')
+        erros = ' '.join(e for lista in form.errors.values() for e in lista)
+        messages.error(self.request, erros or 'Erro ao enviar as fotos. Verifique os campos e tente novamente.')
         return super().form_invalid(form)
 
 @require_POST
@@ -1646,7 +1651,6 @@ def nubente_deletar(request):
         print(f"Erro interno: {str(e)}")  # Log para depuração
         return JsonResponse({'success': False, 'message': f'Erro interno: {str(e)}'}, status=500)
 
-logger = logging.getLogger(__name__)    
 class DownloadNubentesView(LoginRequiredMixin, View):
     def get(self, request, *args, **kwargs):
         ano = request.GET.get('ano')
@@ -1734,7 +1738,6 @@ class DownloadNubentesView(LoginRequiredMixin, View):
         doc.build(elements)
         return response
 
-logger = logging.getLogger(__name__)
 class BancoDeAlimentacaoListView(LoginRequiredMixin, ListView):
     model = BancoDeAlimentacao
     template_name = 'webiel/pages/banco_de_alimentacao.html'
@@ -1773,7 +1776,6 @@ class BancoDeAlimentacaoListView(LoginRequiredMixin, ListView):
         context['today'] = today.date()
         return context
 
-logger = logging.getLogger(__name__)
 class DownloadBancoDeAlimentacaoView(LoginRequiredMixin, View):
     def get(self, request, *args, **kwargs):
         nome = request.GET.get('nome')
@@ -1853,7 +1855,6 @@ class DownloadBancoDeAlimentacaoView(LoginRequiredMixin, View):
         doc.build(elements)
         return response
 
-logger = logging.getLogger(__name__)
 class MensagensNewsletterView(LoginRequiredMixin, View):
     template_name = 'webiel/pages/mensagens_newsletter.html'
     paginate_by = 10  # 10 itens por página
@@ -1917,81 +1918,30 @@ class MensagensNewsletterView(LoginRequiredMixin, View):
             'user': self.request.user
         }
         return render(self.request, self.template_name, context)
-    template_name = 'webiel/pages/mensagens_newsletter.html'
-    paginate_by = 10  # 10 itens por página
 
-    def get(self, request, *args, **kwargs):
-        # Lógica de notificações
-        last_visit = self.request.session.get('mensagens_newsletter_last_visit')
-        current_time = timezone.now()
-        self.request.session['mensagens_newsletter_last_visit'] = current_time.isoformat()
 
-        # Querysets
-        mensagens = Mensagem.objects.all().order_by('-created_at')
-        newsletters = Newsletter.objects.all().order_by('-created_at')
-
-        # Contagem de novos registros
-        new_mensagens = Mensagem.objects.filter(created_at__gt=last_visit).count() if last_visit else 0
-        new_newsletters = Newsletter.objects.filter(created_at__gt=last_visit).count() if last_visit else 0
-        notification_message = None
-        if new_mensagens > 0 or new_newsletters > 0:
-            parts = []
-            if new_mensagens > 0:
-                parts.append(f"{new_mensagens} nova(s) mensagem(ns)")
-            if new_newsletters > 0:
-                parts.append(f"{new_newsletters} novo(s) e-mail(s) na newsletter")
-            notification_message = "Você tem " + " e ".join(parts) + "!"
-
-        # Paginação para Mensagens
-        mensagem_paginator = Paginator(mensagens, self.paginate_by)
-        mensagem_page_number = self.request.GET.get('mensagem_page', 1)
-        mensagem_page_obj = mensagem_paginator.get_page(mensagem_page_number)
-
-        # Paginação para Newsletter
-        newsletter_paginator = Paginator(newsletters, self.paginate_by)
-        newsletter_page_number = self.request.GET.get('newsletter_page', 1)
-        newsletter_page_obj = newsletter_paginator.get_page(newsletter_page_number)
-
-        # Contexto
-        context = {
-            'data': {
-                'mensagens': mensagem_page_obj,
-                'newsletters': newsletter_page_obj,
-                'notification_message': notification_message,
-            },
-            'mensagem_paginator': mensagem_page_obj,
-            'newsletter_paginator': newsletter_page_obj,
-            'user': self.request.user
-        }
-        return render(self.request, self.template_name, context)
-
-logger = logging.getLogger(__name__)
 class EditarMensagemView(LoginRequiredMixin, UpdateView):
     model = Mensagem
     fields = ['nome', 'email', 'telefone', 'mensagem']
     template_name = 'webiel/pages/mensagens_newsletter.html'
     success_url = reverse_lazy('webiel:mensagens_newsletter')
     
-logger = logging.getLogger(__name__)
 class DeletarMensagemView(LoginRequiredMixin, DeleteView):
     model = Mensagem
     template_name = 'webiel/pages/mensagens_newsletter.html'
     success_url = reverse_lazy('webiel:mensagens_newsletter')
 
-logger = logging.getLogger(__name__)
 class EditarNewsletterView(LoginRequiredMixin, UpdateView):
     model = Newsletter
     fields = ['email']
     template_name = 'webiel/pages/mensagens_newsletter.html'
     success_url = reverse_lazy('webiel:mensagens_newsletter')
 
-logger = logging.getLogger(__name__)
 class DeletarNewsletterView(LoginRequiredMixin, DeleteView):
     model = Newsletter
     template_name = 'webiel/pages/  mensagens_newsletter.html'
     success_url = reverse_lazy('webiel:mensagens_newsletter')
 
-logger = logging.getLogger(__name__)
 class CartasRecebidasView(LoginRequiredMixin, TemplateView):
     template_name = 'webiel/pages/cartas_recebidas.html'
 
@@ -2192,7 +2142,6 @@ def carta_deletar(request):
         logger.error(f"Erro interno na exclusão: {str(e)}")
         return JsonResponse({'success': False, 'message': f'Erro interno: {str(e)}'}, status=500)
 
-logger = logging.getLogger(__name__)
 class InscricoesView(LoginRequiredMixin, TemplateView):
     template_name = 'webiel/pages/inscricoes.html'
 

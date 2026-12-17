@@ -1,0 +1,74 @@
+{% extends 'webiel/pages/painel_base.html' %}
+{% block titulo %}Conteúdo do Site{% endblock %}
+{% block conteudo %}
+<div class="pn-page">
+  <div>
+    <h2>Conteúdo do Site</h2>
+    <p>Tudo o que se publica aqui aparece no site público da igreja.</p>
+  </div>
+  <div class="pn-actions">
+    <a href="{% url 'webiel:publicacao_criar' %}" class="pn-btn primary"><i class="bi bi-pencil-square"></i> Nova notícia</a>
+    <a href="{% url 'webiel:transmissao' %}" class="pn-btn"><i class="bi bi-broadcast"></i> Transmissão em direto</a>
+    <a href="{% url 'webiel:home' %}" target="_blank" class="pn-btn"><i class="bi bi-box-arrow-up-right"></i> Ver o site</a>
+  </div>
+</div>
+
+<div class="pn-hub">
+  <section class="pn-card">
+    <div class="pn-card-h"><h3><small>SECÇÃO NOTÍCIAS</small>Notícias</h3></div>
+    <div class="num">{{ noticias_publicadas }}<span style="font-size:.9rem;color:var(--ink-soft);font-family:'Public Sans',sans-serif"> / {{ noticias_total }} publicadas</span></div>
+    <p style="margin-top:.4rem">Notícias e eventos da página inicial.</p>
+    <div class="pn-actions">
+      <a class="pn-btn primary sm" href="{% url 'webiel:publicacao_criar' %}">Publicar</a>
+      <a class="pn-btn sm" href="{% url 'webiel:publicacoes' %}">Gerir</a>
+    </div>
+  </section>
+
+  <section class="pn-card">
+    <div class="pn-card-h"><h3><small>CULTOS ONLINE</small>Transmissão em direto</h3></div>
+    {% if transmissao %}
+      <p><span class="pn-tag ok">No ar</span> {{ transmissao.titulo|default:transmissao.url|truncatechars:48 }}</p>
+    {% else %}
+      <p><span class="pn-tag">Sem vídeo</span> Cole o link do YouTube para mostrar no site.</p>
+    {% endif %}
+    <div class="pn-actions"><a class="pn-btn primary sm" href="{% url 'webiel:transmissao' %}">{% if transmissao %}Alterar link{% else %}Inserir link{% endif %}</a></div>
+  </section>
+
+  <section class="pn-card">
+    <div class="pn-card-h"><h3><small>GALERIA</small>Fotos</h3></div>
+    <p>Fotografias dos departamentos e da igreja.</p>
+    <div class="pn-actions"><a class="pn-btn sm" href="{% url 'webiel:criar_foto' %}">Carregar fotos</a></div>
+  </section>
+</div>
+
+<section class="pn-card" style="margin-bottom:1rem">
+  <div class="pn-card-h"><h3><small>PÁGINAS DOS DEPARTAMENTOS</small>Actividades dos departamentos</h3><span>Aparecem na página de cada departamento</span></div>
+  <div class="pn-table-wrap">
+    <table class="pn-table">
+      <thead><tr><th>Departamento</th><th>Actividades</th><th>Última publicada</th><th></th></tr></thead>
+      <tbody>
+      {% for d in departamentos %}
+        <tr>
+          <td data-l="Departamento"><i class="bi {{ d.icone }}"></i> <strong>{{ d.nome }}</strong></td>
+          <td data-l="Actividades">{{ d.total }}</td>
+          <td data-l="Última">{% if d.ultima %}{{ d.ultima.atividade|truncatechars:40 }} · {{ d.ultima.dataAtividade|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+          <td><a class="pn-btn sm" href="{% url 'webiel:actividades' d.chave %}">Gerir</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="pn-card">
+  <div class="pn-card-h"><h3><small>RECENTES</small>Últimas notícias</h3><a class="pn-link" href="{% url 'webiel:publicacoes' %}">Ver todas</a></div>
+  {% if noticias_recentes %}
+  <ul class="pn-list">
+    {% for n in noticias_recentes %}
+    <li><div class="tx"><b>{{ n.title }}</b><small>{{ n.created_at|date:"d/m/Y" }}</small></div>
+      <span class="pn-tag {% if n.is_published %}ok{% endif %}">{% if n.is_published %}Publicada{% else %}Rascunho{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="pn-vazio"><i class="bi bi-info-circle"></i> Ainda não há notícias.</p>{% endif %}
+</section>
+{% endblock %}

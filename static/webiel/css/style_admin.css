@@ -1,15 +1,15 @@
 body {
-    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    background: linear-gradient(135deg, #faf7f1, #faf7f1);
     min-height: 100vh;
     display: flex;
     margin: 0;
-    font-family: "Poppins", sans-serif;
+    font-family: "Public Sans", system-ui, sans-serif;
     color: #212529;
 }
 
 .sidebar {
     width: 250px;
-    background: linear-gradient(180deg, #1e3a8a, #3b82f6);
+    background: linear-gradient(180deg, #182747, #b28938);
     color: white;
     height: 100vh;
     position: fixed;
@@ -43,12 +43,12 @@ body {
 }
 
 .sidebar a:hover {
-    background-color: #2563eb;
+    background-color: #752229;
     transform: translateX(5px);
 }
 
 .sidebar .active {
-    background-color: #2563eb;
+    background-color: #752229;
     border-left: 4px solid #fff;
 }
 
@@ -62,7 +62,7 @@ body {
 }
 
 .sidebar .footer-bottom a {
-    color: #93c5fd;
+    color: #dad4c7;
     text-decoration: none;
     font-weight: 500;
 }
@@ -79,7 +79,7 @@ body {
     top: 15px;
     left: 15px;
     z-index: 1100;
-    background-color: #1e3a8a;
+    background-color: #182747;
     color: white;
     border: none;
     padding: 10px;
@@ -90,7 +90,7 @@ body {
 }
 
 .menu-toggle:hover {
-    background-color: #2563eb;
+    background-color: #752229;
     transform: scale(1.1);
 }
 
@@ -109,7 +109,7 @@ body {
 }
 
 .table-section h2 {
-    color: #1e3a8a;
+    color: #182747;
     font-weight: 600;
     margin-bottom: 20px;
     text-align: left;
@@ -122,21 +122,21 @@ body {
 }
 
 .table th {
-    background: #1e3a8a;
+    background: #182747;
     color: white;
     padding: 12px;
     font-weight: 500;
 }
 
 .table td {
-    background: #f8fafc;
+    background: #fbf9f4;
     padding: 12px;
     vertical-align: middle;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #dad4c7;
 }
 
 .table tbody tr:hover {
-    background-color: #f1f5f9;
+    background-color: #f0ece4;
 }
 
 .actions-container {
@@ -162,7 +162,7 @@ body {
 }
 
 .edit-icon:hover {
-    color: #2563eb;
+    color: #752229;
 }
 
 .delete-icon:hover {
@@ -176,7 +176,7 @@ body {
 .card-carta {
     display: none;
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #dad4c7;
     border-radius: 10px;
     padding: 20px;
     margin-bottom: 15px;
@@ -192,7 +192,7 @@ body {
 .card-carta .card-title {
     font-size: 16px;
     font-weight: 600;
-    color: #1e3a8a;
+    color: #182747;
     margin-bottom: 12px;
 }
 
@@ -210,7 +210,7 @@ body {
 }
 
 .pagination .page-link:hover {
-    background: #2563eb;
+    background: #752229;
     color: white;
 }
 
@@ -224,7 +224,7 @@ body {
 
 .filter-section .form-label {
     font-weight: 500;
-    color: #1e3a8a;
+    color: #182747;
     font-size: 14px;
 }
 
@@ -239,8 +239,8 @@ body {
 
 .filter-section input:focus,
 .filter-section select:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25);
+    border-color: #752229;
+    box-shadow: 0 0 0 0.25rem rgba(178, 137, 56, 0.28);
     outline: none;
 }
 
@@ -256,7 +256,7 @@ body {
 }
 
 .btn-brand {
-    background-color: #2563eb;
+    background-color: #752229;
     border: none;
     padding: 8px 16px;
     border-radius: 6px;
@@ -267,7 +267,7 @@ body {
 }
 
 .btn-brand:hover {
-    background-color: #1e3a8a;
+    background-color: #182747;
     transform: translateY(-2px);
 }
 
@@ -302,7 +302,7 @@ body {
 }
 
 .summary-card {
-    background: linear-gradient(135deg, #3b82f6, #1e40af);
+    background: linear-gradient(135deg, #b28938, #5e1a20);
     color: white;
     padding: 20px;
     border-radius: 12px;
@@ -332,7 +332,7 @@ body {
 
 .summary-card .tooltip-text {
     visibility: hidden;
-    background-color: #1e3a8a;
+    background-color: #182747;
     color: white;
     text-align: center;
     border-radius: 6px;
@@ -372,7 +372,7 @@ body {
 
 .filter-toggle label {
     font-weight: 500;
-    color: #1e3a8a;
+    color: #182747;
 }
 
 .filter-toggle select,
@@ -383,7 +383,7 @@ body {
 }
 
 .view-toggle-btn {
-    background: #2563eb;
+    background: #752229;
     color: white;
     border: none;
     padding: 8px 16px;
@@ -392,12 +392,12 @@ body {
 }
 
 .view-toggle-btn:hover {
-    background: #1e40af;
+    background: #5e1a20;
     transform: scale(1.05);
 }
 
 .view-toggle-btn.active {
-    background: #1e40af;
+    background: #5e1a20;
 }
 
 .loading-overlay {
@@ -415,7 +415,7 @@ body {
 
 .loading-spinner {
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #2563eb;
+    border-top: 4px solid #752229;
     border-radius: 50%;
     width: 40px;
     height: 40px;
@@ -428,7 +428,7 @@ body {
 }
 
 .modal-header {
-    background-color: #1e3a8a;
+    background-color: #182747;
     color: white;
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
@@ -526,7 +526,7 @@ body {
 }
 
 .form-section h2 {
-    color: #1e3a8a;
+    color: #182747;
     font-weight: 600;
     margin-bottom: 10px;
     text-align: left;
@@ -538,13 +538,13 @@ body {
     gap: 10px;
     margin-bottom: 20px;
     padding: 10px;
-    background: #f8fafc;
+    background: #fbf9f4;
     border-radius: 8px;
-    border-left: 4px solid #1e3a8a;
+    border-left: 4px solid #182747;
 }
 
 .form-section .form-intro i {
-    color: #1e3a8a;
+    color: #182747;
     font-size: 1.5rem;
 }
 
@@ -557,7 +557,7 @@ body {
 
 .form-section .form-label {
     font-weight: 500;
-    color: #1e3a8a;
+    color: #182747;
     margin-bottom: 8px;
     font-size: 14px;
 }
@@ -574,8 +574,8 @@ body {
 
 .form-section .form-control:focus,
 .form-section .form-select:focus {
-    border-color: #1e3a8a;
-    box-shadow: 0 0 0 0.25rem rgba(30, 58, 138, 0.25);
+    border-color: #182747;
+    box-shadow: 0 0 0 0.25rem rgba(24, 39, 71, 0.25);
     outline: none;
 }
 
@@ -590,7 +590,7 @@ body {
 }
 
 .form-section .btn-brand {
-    background-color: #1e3a8a;
+    background-color: #182747;
     border: none;
     padding: 12px 30px;
     border-radius: 6px;
@@ -601,7 +601,7 @@ body {
 }
 
 .form-section .btn-brand:hover {
-    background-color: #2563eb;
+    background-color: #752229;
     transform: translateY(-2px);
 }
 
@@ -632,7 +632,7 @@ body {
 }
 
 .form-section .btn-change-image:hover {
-    background-color: #bb2d3b;
+    background-color: #8b2a32;
     transform: translateY(-2px);
 }
 
@@ -685,7 +685,7 @@ body {
 
 .image-upload-label {
     display: inline-block;
-    background-color: #1e3a8a;
+    background-color: #182747;
     color: white;
     padding: 10px 20px;
     border-radius: 6px;
@@ -694,7 +694,7 @@ body {
 }
 
 .image-upload-label:hover {
-    background-color: #2563eb;
+    background-color: #752229;
     transform: translateY(-2px);
 }
 
@@ -763,7 +763,7 @@ body {
 }
 
 .table-section h2 {
-    color: #1e3a8a;
+    color: #182747;
     font-weight: 600;
     margin-bottom: 20px;
     text-align: left;
@@ -776,16 +776,16 @@ body {
 }
 
 .table th {
-    background: #1e3a8a;
+    background: #182747;
     color: white;
     padding: 12px;
 }
 
 .table td {
-    background: #f8fafc;
+    background: #fbf9f4;
     padding: 12px;
     vertical-align: middle;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #dad4c7;
 }
 
 .actions-container {
@@ -809,7 +809,7 @@ body {
 .card-publicacao {
     display: none;
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #dad4c7;
     border-radius: 10px;
     padding: 20px;
     margin-bottom: 15px;
@@ -825,7 +825,7 @@ body {
 .card-publicacao .card-title {
     font-size: 16px;
     font-weight: 600;
-    color: #1e3a8a;
+    color: #182747;
     margin-bottom: 12px;
 }
 
@@ -850,7 +850,7 @@ body {
 }
 
 .pagination .page-link:hover {
-    background: #2563eb;
+    background: #752229;
     color: white;
 }
 
@@ -898,7 +898,7 @@ body {
 
 .loading-spinner {
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #2563eb;
+    border-top: 4px solid #752229;
     border-radius: 50%;
     width: 40px;
     height: 40px;
@@ -974,7 +974,7 @@ body {
 }
 
 .table-section h2 {
-    color: #1e3a8a;
+    color: #182747;
     font-weight: 600;
     margin-bottom: 20px;
     text-align: left;
@@ -992,7 +992,7 @@ body {
 }
 
 .table th {
-    background-color: #1e3a8a;
+    background-color: #182747;
     color: white;
     font-weight: 500;
 }
@@ -1020,7 +1020,7 @@ body {
 }
 
 .btn-brand {
-    background-color: #2563eb;
+    background-color: #752229;
     border: none;
     padding: 10px 20px;
     border-radius: 6px;
@@ -1031,7 +1031,7 @@ body {
 }
 
 .btn-brand:hover {
-    background-color: #1e3a8a;
+    background-color: #182747;
     transform: translateY(-2px);
 }
 
@@ -1086,7 +1086,7 @@ body {
 .card-nubente .card-title {
     font-size: 16px;
     font-weight: 600;
-    color: #1e3a8a;
+    color: #182747;
     margin-bottom: 12px;
 }
 
@@ -1104,12 +1104,12 @@ body {
     font-size: 14px;
     padding: 8px 12px;
     border-radius: 6px;
-    color: #2563eb;
+    color: #752229;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .pagination .page-link:hover {
-    background-color: #2563eb;
+    background-color: #752229;
     color: white;
 }
 
@@ -1126,8 +1126,8 @@ body {
 }
 
 .search-form .form-control:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25);
+    border-color: #752229;
+    box-shadow: 0 0 0 0.25rem rgba(178, 137, 56, 0.28);
     outline: none;
 }
 
@@ -1147,7 +1147,7 @@ body {
 }
 
 .modal-header {
-    background-color: #1e3a8a;
+    background-color: #182747;
     color: white;
     border-top-left-radius: 12px;
     border-top-right-radius: 12px;
@@ -1172,8 +1172,8 @@ body {
 }
 
 .modal-body .form-control:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25);
+    border-color: #752229;
+    box-shadow: 0 0 0 0.25rem rgba(178, 137, 56, 0.28);
     outline: none;
 }
 
@@ -1199,7 +1199,7 @@ body {
 
 .loading-spinner {
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #2563eb;
+    border-top: 4px solid #752229;
     border-radius: 50%;
     width: 40px;
     height: 40px;
@@ -1278,7 +1278,7 @@ body {
 
 .form-section h2 {
     font-family: "Barlow", sans-serif;
-    color: #007bff;
+    color: #752229;
     font-weight: 600;
     margin-bottom: 20px;
     text-align: left;
@@ -1304,8 +1304,8 @@ body {
 
 .form-section .form-control:focus,
 .form-section .form-select:focus {
-    border-color: #007bff;
-    box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25);
+    border-color: #752229;
+    box-shadow: 0 0 0 0.25rem rgba(178, 137, 56, 0.28);
     outline: none;
 }
 
@@ -1320,7 +1320,7 @@ body {
 }
 
 .form-section .btn-brand {
-    background-color: #007bff;
+    background-color: #752229;
     border: none;
     padding: 12px 30px;
     border-radius: 5px;
@@ -1361,7 +1361,7 @@ body {
 .border-top.border-primary.w-40 {
     width: 40%;
     margin: 20px 0;
-    border-top: 2px solid #007bff;
+    border-top: 2px solid #752229;
 }
 
 .form-check {
@@ -1418,7 +1418,7 @@ body {
 }
 
 .table-section h2 {
-    color: #1e3a8a;
+    color: #182747;
     font-weight: 600;
     margin-bottom: 20px;
     text-align: left;
@@ -1431,16 +1431,16 @@ body {
 }
 
 .table th {
-    background: #1e3a8a;
+    background: #182747;
     color: white;
     padding: 12px;
 }
 
 .table td {
-    background: #f8fafc;
+    background: #fbf9f4;
     padding: 12px;
     vertical-align: middle;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #dad4c7;
 }
 
 .actions-container {
@@ -1464,7 +1464,7 @@ body {
 .card-carta {
     display: none;
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #dad4c7;
     border-radius: 10px;
     padding: 20px;
     margin-bottom: 15px;
@@ -1480,7 +1480,7 @@ body {
 .card-carta .card-title {
     font-size: 16px;
     font-weight: 600;
-    color: #1e3a8a;
+    color: #182747;
     margin-bottom: 12px;
 }
 
@@ -1498,7 +1498,7 @@ body {
 }
 
 .pagination .page-link:hover {
-    background: #2563eb;
+    background: #752229;
     color: white;
 }
 
@@ -1512,7 +1512,7 @@ body {
 
 .filter-section .form-label {
     font-weight: 500;
-    color: #1e3a8a;
+    color: #182747;
 }
 
 .filter-section input,
@@ -1551,7 +1551,7 @@ body {
 }
 
 .form-section h3 {
-    color: #1e3a8a;
+    color: #182747;
     font-weight: 600;
     margin-bottom: 20px;
 }
@@ -1658,7 +1658,7 @@ body {
 }
 
 .form-section h2 {
-    color: #1e3a8a;
+    color: #182747;
     font-weight: 600;
     margin-bottom: 20px;
     text-align: left;
@@ -1682,8 +1682,8 @@ body {
 
 .form-section .form-control:focus,
 .form-section .form-select:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25);
+    border-color: #752229;
+    box-shadow: 0 0 0 0.25rem rgba(178, 137, 56, 0.28);
     outline: none;
 }
 
@@ -1706,7 +1706,7 @@ body {
 }
 
 .form-section .form-control[type="file"]::-webkit-file-upload-button {
-    background-color: #2563eb;
+    background-color: #752229;
     color: white;
     border: none;
     padding: 8px 15px;
@@ -1716,11 +1716,11 @@ body {
 }
 
 .form-section .form-control[type="file"]::-webkit-file-upload-button:hover {
-    background-color: #1e3a8a;
+    background-color: #182747;
 }
 
 .form-section .btn-brand {
-    background-color: #2563eb;
+    background-color: #752229;
     border: none;
     padding: 12px 30px;
     border-radius: 6px;
@@ -1731,7 +1731,7 @@ body {
 }
 
 .form-section .btn-brand:hover {
-    background-color: #1e3a8a;
+    background-color: #182747;
     transform: translateY(-2px);
 }
 
@@ -1801,7 +1801,7 @@ body {
 
 .loading-spinner {
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #2563eb;
+    border-top: 4px solid #752229;
     border-radius: 50%;
     width: 40px;
     height: 40px;
@@ -1865,7 +1865,7 @@ body {
 }
 
 .table-section h2 {
-    color: #1e3a8a;
+    color: #182747;
     font-weight: 600;
     margin-bottom: 20px;
     text-align: left;
@@ -1878,16 +1878,16 @@ body {
 }
 
 .table th {
-    background: #1e3a8a;
+    background: #182747;
     color: white;
     padding: 12px;
 }
 
 .table td {
-    background: #f8fafc;
+    background: #fbf9f4;
     padding: 12px;
     vertical-align: middle;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #dad4c7;
 }
 
 .actions-container {
@@ -1909,7 +1909,7 @@ body {
 .card-inscricao {
     display: none;
     background: #fff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #dad4c7;
     border-radius: 10px;
     padding: 20px;
     margin-bottom: 15px;
@@ -1925,7 +1925,7 @@ body {
 .card-inscricao .card-title {
     font-size: 16px;
     font-weight: 600;
-    color: #1e3a8a;
+    color: #182747;
     margin-bottom: 12px;
 }
 
@@ -1943,7 +1943,7 @@ body {
 }
 
 .pagination .page-link:hover {
-    background: #2563eb;
+    background: #752229;
     color: white;
 }
 
@@ -1958,7 +1958,7 @@ body {
 }
 
 .form-section h3 {
-    color: #1e3a8a;
+    color: #182747;
     font-weight: 600;
     margin-bottom: 20px;
 }
@@ -1978,7 +1978,7 @@ body {
 }
 
 .summary-card {
-    background: linear-gradient(135deg, #3b82f6, #1e40af);
+    background: linear-gradient(135deg, #b28938, #5e1a20);
     color: white;
     padding: 20px;
     border-radius: 12px;
@@ -2008,7 +2008,7 @@ body {
 
 .summary-card .tooltip-text {
     visibility: hidden;
-    background-color: #1e3a8a;
+    background-color: #182747;
     color: white;
     text-align: center;
     border-radius: 6px;
@@ -2048,7 +2048,7 @@ body {
 
 .filter-toggle label {
     font-weight: 500;
-    color: #1e3a8a;
+    color: #182747;
 }
 
 .filter-toggle select,
@@ -2059,7 +2059,7 @@ body {
 }
 
 .view-toggle-btn {
-    background: #2563eb;
+    background: #752229;
     color: white;
     border: none;
     padding: 8px 16px;
@@ -2068,12 +2068,12 @@ body {
 }
 
 .view-toggle-btn:hover {
-    background: #1e40af;
+    background: #5e1a20;
     transform: scale(1.05);
 }
 
 .view-toggle-btn.active {
-    background: #1e40af;
+    background: #5e1a20;
 }
 
 .loader {
@@ -2083,7 +2083,7 @@ body {
     left: 50%;
     transform: translate(-50%, -50%);
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #2563eb;
+    border-top: 4px solid #752229;
     border-radius: 50%;
     width: 40px;
     height: 40px;
@@ -2169,7 +2169,7 @@ body {
 }
 
 .table-section h2 {
-    color: #1e3a8a;
+    color: #182747;
     font-weight: 600;
     margin-bottom: 20px;
     text-align: left;
@@ -2187,7 +2187,7 @@ body {
 }
 
 .table th {
-    background-color: #1e3a8a;
+    background-color: #182747;
     color: white;
     font-weight: 500;
 }
@@ -2197,7 +2197,7 @@ body {
 }
 
 .btn-brand {
-    background-color: #2563eb;
+    background-color: #752229;
     border: none;
     padding: 10px 20px;
     border-radius: 6px;
@@ -2208,7 +2208,7 @@ body {
 }
 
 .btn-brand:hover {
-    background-color: #1e3a8a;
+    background-color: #182747;
     transform: translateY(-2px);
 }
 
@@ -2263,7 +2263,7 @@ body {
 .card-doador .card-title {
     font-size: 16px;
     font-weight: 600;
-    color: #1e3a8a;
+    color: #182747;
     margin-bottom: 12px;
 }
 
@@ -2277,12 +2277,12 @@ body {
     font-size: 14px;
     padding: 8px 12px;
     border-radius: 6px;
-    color: #2563eb;
+    color: #752229;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .pagination .page-link:hover {
-    background-color: #2563eb;
+    background-color: #752229;
     color: white;
 }
 
@@ -2299,8 +2299,8 @@ body {
 }
 
 .search-form .form-control:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25);
+    border-color: #752229;
+    box-shadow: 0 0 0 0.25rem rgba(178, 137, 56, 0.28);
     outline: none;
 }
 
@@ -2336,7 +2336,7 @@ body {
 
 .loading-spinner {
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #2563eb;
+    border-top: 4px solid #752229;
     border-radius: 50%;
     width: 40px;
     height: 40px;
@@ -2417,7 +2417,7 @@ body {
 }
 
 .table-section h2 {
-    color: #1e3a8a;
+    color: #182747;
     font-weight: 600;
     margin-bottom: 20px;
     text-align: left;
@@ -2435,7 +2435,7 @@ body {
 }
 
 .table th {
-    background-color: #1e3a8a;
+    background-color: #182747;
     color: white;
     font-weight: 500;
 }
@@ -2445,7 +2445,7 @@ body {
 }
 
 .btn-brand {
-    background-color: #2563eb;
+    background-color: #752229;
     border: none;
     padding: 10px 20px;
     border-radius: 6px;
@@ -2456,7 +2456,7 @@ body {
 }
 
 .btn-brand:hover {
-    background-color: #1e3a8a;
+    background-color: #182747;
     transform: translateY(-2px);
 }
 
@@ -2498,7 +2498,7 @@ body {
 .card-newsletter .card-title {
     font-size: 16px;
     font-weight: 600;
-    color: #1e3a8a;
+    color: #182747;
     margin-bottom: 12px;
 }
 
@@ -2536,7 +2536,7 @@ body {
 }
 
 .edit-icon:hover {
-    color: #2563eb;
+    color: #752229;
 }
 
 .delete-icon:hover {
@@ -2552,8 +2552,8 @@ body {
 }
 
 .search-form .form-control:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.25);
+    border-color: #752229;
+    box-shadow: 0 0 0 0.25rem rgba(178, 137, 56, 0.28);
     outline: none;
 }
 
@@ -2569,7 +2569,7 @@ body {
 }
 
 .modal-header {
-    background-color: #1e3a8a;
+    background-color: #182747;
     color: white;
     border-top-left-radius: 10px;
     border-top-right-radius: 10px;
@@ -2594,7 +2594,7 @@ body {
 
 .loading-spinner {
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #2563eb;
+    border-top: 4px solid #752229;
     border-radius: 50%;
     width: 40px;
     height: 40px;

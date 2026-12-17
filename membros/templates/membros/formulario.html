@@ -1,0 +1,145 @@
+{% extends 'membros/base.html' %}
+{% block mainclass %}narrow{% endblock %}
+{% block content %}
+<a href="{% if membro %}{% url 'membros:detalhe' membro.pk %}{% else %}{% url 'membros:lista' %}{% endif %}" class="btn btn-ghost btn-sm no-print">← Voltar</a>
+<h2 class="display" style="font-size:1.35rem;font-weight:600;margin-top:.5rem">{{ titulo }}</h2>
+<p class="muted" style="font-size:.88rem">Preencha as duas partes da ficha de membro.</p>
+
+<form method="post" enctype="multipart/form-data" id="form-ficha" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="msg error">{{ form.non_field_errors }}</div>{% endif %}
+
+  <details class="ajuda" style="margin-top:1rem">
+    <summary>Preencher por texto</summary>
+    <p class="muted" style="font-size:.82rem;margin:.5rem 0">Cole ou escreva uma linha por campo, no formato «Etiqueta: valor» (ex.: <i>Nome: Maria José; Data de nascimento: 12/03/1985</i>). Os campos reconhecidos preenchem o formulário; pode corrigi-los antes de guardar.</p>
+    <textarea id="texto-ficha" rows="5" placeholder="Nome: …&#10;Género: Feminino&#10;Telefone: …"></textarea>
+    <p style="margin:.6rem 0 0"><button type="button" class="btn btn-outline btn-sm" id="btn-ler" data-url="{% url 'membros:ler_texto' %}">Preencher campos</button>
+    <span id="ler-estado" class="muted" style="font-size:.8rem;margin-left:.5rem"></span></p>
+  </details>
+
+  <div class="secao" style="margin-top:1.25rem">
+    <label for="{{ form.foto.id_for_label }}">Fotografia do membro</label>
+    <div style="margin-top:.5rem">
+      {% if membro.foto %}<img class="foto-prev" id="foto-prev" src="{{ membro.foto.url }}" alt="Fotografia actual">{% else %}<img class="foto-prev" id="foto-prev" alt="" hidden>{% endif %}
+      {{ form.foto }}
+      {% for e in form.foto.errors %}<div class="err">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+
+  {% if form.situacao %}
+  <section class="secao">
+    <h2><small>USO INTERNO</small>Situação do membro na igreja</h2>
+    <div class="grid2">
+      <div><label for="{{ form.situacao.id_for_label }}">{{ form.situacao.label }}</label>{{ form.situacao }}</div>
+      <div><label for="{{ form.situacao_desde.id_for_label }}">{{ form.situacao_desde.label }}</label>{{ form.situacao_desde }}</div>
+      <div class="col2"><label for="{{ form.situacao_motivo.id_for_label }}">{{ form.situacao_motivo.label }}</label>{{ form.situacao_motivo }}
+        <small class="muted">Não aparece na ficha impressa. Use «Sob disciplina» para processos disciplinares e «Inactivo por outros motivos» para ausências por doença, mudança de cidade, etc.</small></div>
+    </div>
+  </section>
+  {% endif %}
+
+  {% for secao in form.secoes %}
+  <section class="secao">
+    <h2><small>{{ secao.num }}</small>{{ secao.title }}</h2>
+    <div class="grid2">
+      {% for item in secao.campos %}
+      {% with c=item.def bf=item.bf %}
+      <div class="{% if c.full %}col2{% endif %}" data-campo="{{ c.name }}">
+        {% if c.type == 'radio' or c.type == 'checkboxes' %}
+          <label>{{ c.label }}</label>
+          <div class="opts {% if c.type == 'checkboxes' %}cols{% endif %}">{{ bf }}</div>
+        {% else %}
+          <label for="{{ bf.id_for_label }}">{{ c.label }}</label>
+          {{ bf }}
+          {% if c.type == 'igreja' %}<button type="button" class="btn btn-outline btn-sm" style="margin-top:.5rem" id="btn-igreja">+ Registar outra igreja</button>{% endif %}
+        {% endif %}
+        {% for e in bf.errors %}<div class="err">{{ e }}</div>{% endfor %}
+      </div>
+      {% endwith %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  <div class="sticky-bar no-print">
+    <a class="btn btn-outline" href="{% if membro %}{% url 'membros:detalhe' membro.pk %}{% else %}{% url 'membros:lista' %}{% endif %}">Cancelar</a>
+    <button class="btn btn-primary" type="submit">Guardar ficha</button>
+  </div>
+</form>
+
+<dialog class="fm-dialog" id="dlg-igreja">
+  <form method="dialog" id="form-igreja">
+    <h3 class="display" style="font-size:1.05rem">Registar outra igreja</h3>
+    <p class="muted" style="font-size:.8rem">O nome do pastor e o WhatsApp são usados nas mensagens de felicitação.</p>
+    <input name="nome" placeholder="Nome da igreja" required>
+    <input name="pastor" placeholder="Nome do pastor">
+    <input name="whatsapp" placeholder="WhatsApp da igreja">
+    <input name="email" placeholder="E-mail da igreja" type="email">
+    <input name="site" placeholder="Site da igreja">
+    <p id="igreja-erro" class="err"></p>
+    <div style="display:flex;gap:.5rem;margin-top:.75rem">
+      <button type="submit" class="btn btn-primary btn-sm" id="igreja-ok">Registar igreja</button>
+      <button type="button" class="btn btn-outline btn-sm" id="igreja-cancel">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  var csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  var form = document.getElementById('form-ficha');
+
+  // pré-visualização da fotografia
+  var foto = form.querySelector('input[type=file]'), prev = document.getElementById('foto-prev');
+  if (foto) foto.addEventListener('change', function(){
+    if (foto.files && foto.files[0]) { prev.src = URL.createObjectURL(foto.files[0]); prev.hidden = false; }
+  });
+
+  // preencher por texto
+  var btn = document.getElementById('btn-ler'), estado = document.getElementById('ler-estado');
+  btn.addEventListener('click', function(){
+    var texto = document.getElementById('texto-ficha').value;
+    if (!texto.trim()) { estado.textContent = 'Escreva primeiro o texto.'; return; }
+    var body = new URLSearchParams({texto: texto});
+    fetch(btn.dataset.url, {method:'POST', headers:{'X-CSRFToken':csrf,'Content-Type':'application/x-www-form-urlencoded'}, body: body})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var n = 0;
+        Object.keys(j.campos).forEach(function(k){
+          var v = j.campos[k], els = form.querySelectorAll('[name="'+k+'"]');
+          if (!els.length) return;
+          els.forEach(function(el){
+            if (el.type === 'radio') { el.checked = (el.value === v); }
+            else if (el.type === 'checkbox') { el.checked = Array.isArray(v) && v.indexOf(el.value) > -1; }
+            else { el.value = v; }
+          });
+          n++;
+        });
+        estado.textContent = n ? n + ' campo(s) preenchido(s).' : 'Nenhum campo reconhecido.';
+      })
+      .catch(function(){ estado.textContent = 'Não foi possível ler o texto.'; });
+  });
+
+  // registar outra igreja
+  var dlg = document.getElementById('dlg-igreja'), bi = document.getElementById('btn-igreja');
+  var fi = document.getElementById('form-igreja'), erro = document.getElementById('igreja-erro');
+  if (bi) {
+    bi.addEventListener('click', function(){ erro.textContent=''; dlg.showModal(); });
+    document.getElementById('igreja-cancel').addEventListener('click', function(){ dlg.close(); });
+    fi.addEventListener('submit', function(e){
+      e.preventDefault();
+      fetch("{% url 'membros:igreja_nova' %}", {method:'POST', headers:{'X-CSRFToken':csrf}, body:new FormData(fi)})
+        .then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+        .then(function(x){
+          if (!x.ok) { erro.textContent = x.j.erro || 'Não foi possível registar.'; return; }
+          var sel = form.querySelector('select[name=igreja_local]');
+          var existe = Array.prototype.some.call(sel.options, function(o){ return o.value === x.j.nome; });
+          if (!existe) sel.add(new Option(x.j.nome, x.j.nome));
+          sel.value = x.j.nome; dlg.close(); fi.reset();
+        });
+    });
+  }
+})();
+</script>
+{% endblock %}

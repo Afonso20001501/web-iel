@@ -215,10 +215,10 @@
 
                                 </div>
 
-                                {% if atividade_senhora.descrica %}
+                                {% if atividade_senhora.descricao %}
 
                                 <p class="senhoras-event-description">
-                                    {{ atividade_senhora.descrica|safe }}
+                                    {{ atividade_senhora.descricao|linebreaksbr }}
                                 </p>
 
                                 {% endif %}
@@ -618,7 +618,7 @@
                         </p>
 
                         <a
-                            href="#"
+                            href="{% url "webiel:registro" %}"
                             class="mocidade-cta-button"
                         >
 

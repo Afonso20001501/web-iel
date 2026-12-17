@@ -1,0 +1,206 @@
+{% comment %}Cabeçalho único do painel administrativo (mesmo design da área de membros).{% endcomment %}
+<script>try{if(localStorage.getItem('pn-tema')==='dark')document.documentElement.setAttribute('data-tema','dark')}catch(e){}</script>
+{% with nome=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+<style id="pn-tema-fix">
+/* Correcções de tema (contraste e tabelas). Estão aqui, no cabeçalho, para se aplicarem mesmo que o navegador
+   ou o servidor estejam a usar uma versão antiga do painel.css. */
+/* =====================================================================
+   CORRECÇÕES DE TEMA — contraste de texto nos dois temas (claro e escuro)
+   ===================================================================== */
+
+/* --- Retângulos de resumo (cartas, inscrições…): o texto era branco sobre fundo branco no tema claro --- */
+.summary-card{background:var(--card)!important;color:var(--ink)!important;border-top:3px solid var(--gold)!important;text-align:center}
+.summary-card h4{color:var(--ink-soft)!important;font-family:"Public Sans",sans-serif!important;font-size:.8rem!important;font-weight:700!important;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem!important}
+.summary-card p{color:var(--wine)!important;font-family:"Fraunces",Georgia,serif!important;font-size:1.9rem!important;font-weight:600!important;line-height:1.15;margin:0!important}
+.summary-card .tooltip-text{background:var(--ink)!important;color:var(--card)!important}
+
+/* --- Menus do cabeçalho nas páginas de membros: «.fm a{color:inherit}» tornava os links claros sobre fundo branco --- */
+.pn-top .pn-menu a{color:var(--ink)}
+.pn-top .pn-menu a i{color:var(--gold)}
+@media(max-width:991px){.pn-top .pn-menu a{color:var(--secondary)}.pn-top .pn-menu a:hover,.pn-top .pn-menu a.on{background:rgba(255,255,255,.12)}}
+html[data-tema="dark"] .pn-top .pn-menu a{color:var(--ink)}
+
+/* --- Tema claro: contrastes limítrofes --- */
+.pn-badge{background:#8f6a1f}
+.btn-outline-success{color:#1f6b3a!important;border-color:#1f6b3a!important;background:#fff}
+.btn-outline-success:hover{background:#1f6b3a!important;color:#fff!important}
+.page-item.disabled .page-link{color:#4a5568!important;background:var(--secondary)!important}
+.fm .tag-gold{color:#7a5a14}
+
+/* --- Tema escuro --- */
+html[data-tema="dark"] .pn-badge{background:var(--gold);color:#10172a}
+html[data-tema="dark"] .pn-nav>a.cta,html[data-tema="dark"] .fm-nav a.cta,
+html[data-tema="dark"] .btn-primary,html[data-tema="dark"] .btn-brand,html[data-tema="dark"] .btn-success,
+html[data-tema="dark"] .view-toggle-btn.active,html[data-tema="dark"] .pn-btn.primary,html[data-tema="dark"] .fm .btn-primary{
+  background:#a8434c!important;border-color:#a8434c!important;color:#fff!important}
+html[data-tema="dark"] .btn-primary:hover,html[data-tema="dark"] .btn-brand:hover,html[data-tema="dark"] .btn-success:hover,html[data-tema="dark"] .pn-btn.primary:hover{background:#bb4f59!important;border-color:#bb4f59!important}
+html[data-tema="dark"] .btn-outline-success{color:#8fd1a1!important;border-color:#3f7a54!important;background:transparent}
+html[data-tema="dark"] .btn-outline-success:hover{background:#2f6a45!important;color:#fff!important}
+html[data-tema="dark"] .btn-outline-danger{color:#f0838c;border-color:#7a3a41;background:transparent}
+html[data-tema="dark"] .btn-outline-danger:hover{background:#7a3a41;color:#fff}
+html[data-tema="dark"] .text-danger{color:#f0838c!important}
+html[data-tema="dark"] .text-info{color:#7cc4e8!important}
+html[data-tema="dark"] .text-success{color:#8fd1a1!important}
+html[data-tema="dark"] .text-warning{color:#f0c35c!important}
+html[data-tema="dark"] .pn-attn-list .n{color:var(--gold)}
+html[data-tema="dark"] .summary-card p{color:var(--gold)!important}
+
+/* janelas (modais): etiquetas e textos ficam fora de «.content» e herdavam cor escura */
+html[data-tema="dark"] .modal :where(label,.form-label,legend,h1,h2,h3,h4,h5,h6,p,li,dt,dd,th,td,strong,b,.modal-title,span:not(.badge)){color:var(--ink)}
+html[data-tema="dark"] .modal :where(.text-muted,small,.form-text){color:var(--ink-soft)!important}
+html[data-tema="dark"] .modal .form-control,html[data-tema="dark"] .modal .form-select{background:#0f1628!important;color:var(--ink)!important;border-color:var(--border)!important}
+html[data-tema="dark"] .modal .modal-header.bg-primary,html[data-tema="dark"] .modal-header{color:var(--ink)}
+
+/* notificações (toasts) */
+html[data-tema="dark"] .toast{--bs-toast-bg:var(--card);--bs-toast-color:var(--ink);--bs-toast-border-color:var(--border);background:var(--card)!important;color:var(--ink)!important;border-color:var(--border)!important}
+html[data-tema="dark"] .toast .toast-body{color:var(--ink)!important;background:transparent!important}
+html[data-tema="dark"] .toast-header{border-bottom-color:var(--border)}
+html[data-tema="dark"] .toast-header.bg-success{background:#1f6a43!important}
+html[data-tema="dark"] .toast-header.bg-danger{background:#a52b36!important}
+html[data-tema="dark"] .toast-header.bg-primary,html[data-tema="dark"] .toast-header.bg-info{background:#2a4f9a!important}
+html[data-tema="dark"] .toast-header.bg-success *,html[data-tema="dark"] .toast-header.bg-danger *,html[data-tema="dark"] .toast-header.bg-primary *,html[data-tema="dark"] .toast-header.bg-info *{color:#fff!important}
+html[data-tema="dark"] .toast-header.bg-warning,html[data-tema="dark"] .toast-header.bg-warning *{color:#2b2100!important}
+
+/* paginação */
+html[data-tema="dark"] .page-link{background:var(--card);border-color:var(--border);color:var(--ink)}
+html[data-tema="dark"] .page-link:hover{background:var(--secondary)}
+html[data-tema="dark"] .page-item.disabled .page-link{background:var(--secondary)!important;color:var(--ink-soft)!important;border-color:var(--border)}
+html[data-tema="dark"] .page-item.active .page-link{background:#a8434c!important;border-color:#a8434c!important;color:#fff}
+html[data-tema="dark"] .fm .tag-gold{color:var(--gold)}
+
+/* etiquetas douradas pequenas: no tema claro precisam de um dourado mais escuro para se lerem */
+html body :is(h1,h2,h3,h4) small,html body .pn-table th,html body.fm th,html body.fm .letra,html body .pc-h small,html body.fm .tag-gold{color:#86651c!important}
+html[data-tema="dark"] body :is(h1,h2,h3,h4) small,html[data-tema="dark"] body .pn-table th,html[data-tema="dark"] body.fm th,html[data-tema="dark"] body.fm .letra,html[data-tema="dark"] body .pc-h small,html[data-tema="dark"] body.fm .tag-gold{color:var(--gold)!important}
+.pc-tipo .stack .f{background:#3f7a4b}
+
+/* =====================================================================
+   TABELAS NO TEMA ESCURO — linhas ao passar o rato, linhas listradas e destacadas
+   (o style_admin.css pintava a linha de branco no :hover e o texto claro ficava ilegível)
+   ===================================================================== */
+html[data-tema="dark"] .table{--bs-table-hover-bg:rgba(255,255,255,.06);--bs-table-striped-bg:rgba(255,255,255,.03);--bs-table-hover-color:var(--ink);--bs-table-striped-color:var(--ink);--bs-table-active-bg:rgba(255,255,255,.08)}
+html[data-tema="dark"] .table tbody tr,
+html[data-tema="dark"] .table-hover>tbody>tr{background:transparent!important}
+html[data-tema="dark"] .table tbody tr:hover,
+html[data-tema="dark"] .table-hover>tbody>tr:hover{background:var(--secondary)!important}
+html[data-tema="dark"] .table tbody tr:hover td,
+html[data-tema="dark"] .table tbody tr:hover th{background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
+html[data-tema="dark"] .table>tbody>tr>*{box-shadow:none!important}
+/* linhas destacadas (casamentos próximos, doações recentes) */
+html[data-tema="dark"] .table tbody tr.upcoming,html[data-tema="dark"] .table tbody tr.recent{background:var(--gold-soft)!important;box-shadow:inset 3px 0 0 var(--gold)}
+html[data-tema="dark"] .table tbody tr.upcoming:hover,html[data-tema="dark"] .table tbody tr.recent:hover{background:#4a3f26!important}
+/* tabelas do painel novo (pn-table) */
+html[data-tema="dark"] .pn-table tbody tr:hover td{background:rgba(255,255,255,.04)}
+html[data-tema="dark"] .pn-table td{color:var(--ink)}
+/* cartões que substituem a tabela no telemóvel */
+html[data-tema="dark"] .card-list>div:hover,html[data-tema="dark"] .card-nubente:hover,html[data-tema="dark"] .card-inscricao:hover,
+html[data-tema="dark"] .card-carta:hover,html[data-tema="dark"] .card-doador:hover,html[data-tema="dark"] .card-mensagem:hover,
+html[data-tema="dark"] .card-newsletter:hover,html[data-tema="dark"] .card-publicacao:hover{background:var(--secondary)!important}
+html[data-tema="dark"] .card-nubente.upcoming,html[data-tema="dark"] .card-doador.recent{background:var(--gold-soft)!important}
+/* tema claro: realce e linha ao passar o rato coerentes com o desenho */
+html:not([data-tema="dark"]) .table tbody tr.upcoming td,html:not([data-tema="dark"]) .table tbody tr.recent td{background:#fef3c7!important}
+
+/* cartões do telemóvel (substituem a tabela): textos com cor própria no style_admin.css */
+html[data-tema="dark"] .card-list :where(.card-text,.card-title,.card-body,p,span,div,small,a:not(.btn)){color:var(--ink)}
+html[data-tema="dark"] .card-list :where(.card-text){color:var(--ink-soft)}
+html[data-tema="dark"] .card-list .card-text strong,html[data-tema="dark"] .card-list .card-title{color:var(--ink)}
+html[data-tema="dark"] .card-list .card-text.pago-cell{color:var(--ink-soft)}
+
+
+/* ===== REDE DE SEGURANÇA — tabelas no tema escuro =====
+   Qualquer fundo claro dentro de uma tabela do painel (classe do Bootstrap, estilo directo ou linha criada por JavaScript)
+   passa a escuro, e o texto a claro. Botões, etiquetas e fundos coloridos de propósito ficam de fora. */
+html[data-tema="dark"] .content :is(table,.table-responsive,.table-section,.pn-table-wrap) :is(table,thead,tbody,tfoot,tr,th,td):not([class*="bg-"]):not(.btn):not(.badge){
+  background-color:transparent!important;color:var(--ink)!important;border-color:var(--border)!important;box-shadow:none!important}
+html[data-tema="dark"] .content :is(table,.table-responsive) thead :is(tr,th,td){background-color:var(--secondary)!important}
+html[data-tema="dark"] .content table tbody tr:hover :is(td,th){background-color:var(--secondary)!important}
+html[data-tema="dark"] .content table tbody tr:is(.upcoming,.recent) :is(td,th){background-color:var(--gold-soft)!important}
+html[data-tema="dark"] .content table :is(td,th) :is(span,div,p,strong,b,small,a):not(.btn):not(.badge):not([class*="bg-"]):not(.text-danger):not(.text-info):not(.text-primary):not(.text-success):not(.text-warning){color:inherit!important}
+html[data-tema="dark"] .content table :is(td,th)>:not(.btn):not(.badge):not(i):not([class*="text-"]){background-color:transparent!important}
+</style>
+<header class="pn-top">
+  <div class="in">
+    <a class="pn-brand" href="{% url 'webiel:dashboard' %}">
+      <h1>Painel Administrativo</h1>
+      <p>Igreja Evangélica do Lubango · U.I.E.A</p>
+    </a>
+    <button type="button" class="pn-burger" id="pn-burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="pn-nav"><span aria-hidden="true">☰</span></button>
+    <nav class="pn-nav" id="pn-nav" aria-label="Navegação do painel">
+      <a href="{% url 'webiel:dashboard' %}" class="{% if ns == 'webiel' and nome == 'dashboard' %}on{% endif %}">Painel</a>
+
+      <details class="pn-dd {% if nome == 'cartas_pendentes' or nome == 'cartas_feitas' or nome == 'cartas_recebidas' or nome == 'nubentes' or nome == 'inscricoes' or nome == 'dedicacoes' or nome == 'banco_de_alimentacao' %}on{% endif %}">
+        <summary>Secretaria</summary>
+        <div class="pn-menu">
+          <a href="{% url 'webiel:cartas_pendentes' %}" class="{% if nome == 'cartas_pendentes' %}on{% endif %}"><i class="bi bi-envelope-paper"></i> Cartas Pendentes</a>
+          <a href="{% url 'webiel:cartas_feitas' %}" class="{% if nome == 'cartas_feitas' %}on{% endif %}"><i class="bi bi-envelope-check"></i> Cartas Concluídas</a>
+          <a href="{% url 'webiel:cartas_recebidas' %}" class="{% if nome == 'cartas_recebidas' %}on{% endif %}"><i class="bi bi-inbox"></i> Cartas Recebidas</a>
+          <a href="{% url 'webiel:nubentes' %}" class="{% if nome == 'nubentes' %}on{% endif %}"><i class="bi bi-people-fill"></i> Nubentes</a>
+          <a href="{% url 'webiel:inscricoes' %}" class="{% if nome == 'inscricoes' %}on{% endif %}"><i class="bi bi-check-circle-fill"></i> Inscrições</a>
+          <a href="{% url 'webiel:dedicacoes' %}" class="{% if nome == 'dedicacoes' %}on{% endif %}"><i class="bi bi-balloon-heart"></i> Dedicação de Crianças</a>
+          <a href="{% url 'webiel:banco_de_alimentacao' %}" class="{% if nome == 'banco_de_alimentacao' %}on{% endif %}"><i class="bi bi-basket-fill"></i> Banco de Alimentação</a>
+        </div>
+      </details>
+
+      {% if area_membros %}
+      <details class="pn-dd {% if ns == 'membros' %}on{% endif %}">
+        <summary>Membros{% if area_membros.pendentes or area_membros.pedidos_novos %}<span class="pn-badge" title="Fichas por aprovar + pedidos por tratar">{{ area_membros.pendentes|add:area_membros.pedidos_novos }}</span>{% endif %}</summary>
+        <div class="pn-menu">
+          <a href="{% url 'membros:lista' %}"><i class="bi bi-person-vcard"></i> Fichas de Membros</a>
+          <a href="{% url 'membros:criar' %}"><i class="bi bi-person-plus"></i> Nova ficha</a>
+          <a href="{% url 'membros:estatisticas' %}"><i class="bi bi-bar-chart-line"></i> Estatísticas</a>
+          <a href="{% url 'membros:aniversarios' %}"><i class="bi bi-cake2"></i> Aniversários</a>
+          <a href="{% url 'membros:pedidos' %}"><i class="bi bi-hand-thumbs-up"></i> Pedidos de Oração{% if area_membros.pedidos_novos %}<span class="pn-badge">{{ area_membros.pedidos_novos }}</span>{% endif %}</a>
+          <a href="{% url 'membros:administracao' %}"><i class="bi bi-shield-check"></i> Acessos e Aprovações{% if area_membros.pendentes %}<span class="pn-badge">{{ area_membros.pendentes }}</span>{% endif %}</a>
+        </div>
+      </details>
+      {% endif %}
+
+      <details class="pn-dd {% if nome == 'conteudo' or nome == 'transmissao' or nome == 'actividades' or nome == 'actividade_editar' or nome == 'publicacoes' or nome == 'publicacao_editar' or nome == 'publicacao_criar' or nome == 'criar_foto' or nome == 'mensagens_newsletter' %}on{% endif %}">
+        <summary>Site</summary>
+        <div class="pn-menu">
+          <a href="{% url 'webiel:conteudo' %}" class="{% if nome == 'conteudo' %}on{% endif %}"><i class="bi bi-grid-1x2"></i> Conteúdo do Site</a>
+          <a href="{% url 'webiel:publicacoes' %}" class="{% if nome == 'publicacoes' or nome == 'publicacao_editar' or nome == 'publicacao_criar' %}on{% endif %}"><i class="bi bi-newspaper"></i> Notícias</a>
+          <a href="{% url 'webiel:actividades' 'mocidade' %}" class="{% if nome == 'actividades' or nome == 'actividade_editar' %}on{% endif %}"><i class="bi bi-calendar-event"></i> Actividades dos Departamentos</a>
+          <a href="{% url 'webiel:transmissao' %}" class="{% if nome == 'transmissao' %}on{% endif %}"><i class="bi bi-broadcast"></i> Transmissão em Direto</a>
+          <a href="{% url 'webiel:criar_foto' %}" class="{% if nome == 'criar_foto' %}on{% endif %}"><i class="bi bi-camera"></i> Upload de Fotos</a>
+          <a href="{% url 'webiel:mensagens_newsletter' %}" class="{% if nome == 'mensagens_newsletter' %}on{% endif %}"><i class="bi bi-envelope-paper"></i> Mensagens e Newsletter</a>
+          <a href="{% url 'webiel:home' %}" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Ver o site</a>
+        </div>
+      </details>
+
+      <div class="pn-tools">
+        <button type="button" class="pn-icon" id="pn-theme" aria-pressed="false" aria-label="Mudar tema" title="Mudar tema (claro / escuro)">
+          <i class="bi bi-sun-fill sol" aria-hidden="true"></i><i class="bi bi-moon-stars-fill lua" aria-hidden="true"></i>
+        </button>
+        <a class="pn-icon" href="{% url 'webiel:logout' %}" aria-label="Sair" title="Sair"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></a>
+      </div>
+    </nav>
+  </div>
+</header>
+<script>
+(function(){ // menu recolhível em ecrãs pequenos
+  var b = document.getElementById('pn-burger'), n = document.getElementById('pn-nav');
+  if (b && n) b.addEventListener('click', function(){ var o = n.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+})();
+(function(){ // tema claro / escuro (guardado neste navegador). O ícone mostra o tema activo: sol = claro, lua = escuro
+  var h = document.documentElement;
+  function escuro(){ return h.getAttribute('data-tema') === 'dark'; }
+  function mostrar(){
+    var b = document.getElementById('pn-theme'); if (!b) return;
+    b.setAttribute('aria-pressed', escuro());
+    b.title = escuro() ? 'Tema escuro activo — mudar para claro' : 'Tema claro activo — mudar para escuro';
+  }
+  document.addEventListener('click', function(ev){
+    var b = ev.target.closest && ev.target.closest('#pn-theme'); if (!b) return;
+    if (escuro()) h.removeAttribute('data-tema'); else h.setAttribute('data-tema', 'dark');
+    try { localStorage.setItem('pn-tema', escuro() ? 'dark' : 'light'); } catch (x) {}
+    mostrar();
+  });
+  mostrar();
+})();
+(function(){ // fecha os menus ao clicar fora ou ao abrir outro
+  var dds = document.querySelectorAll('.pn-dd');
+  document.addEventListener('click', function(e){ dds.forEach(function(d){ if (!d.contains(e.target)) d.removeAttribute('open'); }); });
+  dds.forEach(function(d){ d.addEventListener('toggle', function(){ if (d.open) dds.forEach(function(o){ if (o !== d) o.removeAttribute('open'); }); }); });
+})();
+</script>
+{% endwith %}

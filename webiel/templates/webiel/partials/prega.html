@@ -26,15 +26,23 @@
 
       </div>
 
-      <!-- VIDEO -->
+      <!-- VIDEO (link do YouTube gerido em Painel > Site > Transmissão em Direto) -->
       <div class="live-video" data-aos="fade-left">
-
-        <div id="player"></div>
-
-        <div class="video-overlay">
-          <span>▶ Clique ou passe o cursor para assistir</span>
-        </div>
-
+        {% if transmissao %}
+          <iframe id="player"
+                  src="https://www.youtube.com/embed/{{ transmissao.video_id }}?rel=0&modestbranding=1"
+                  title="{{ transmissao.titulo|default:'Culto online' }}"
+                  style="min-height:240px"
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen></iframe>
+          {% if transmissao.titulo %}<p class="live-title" style="margin:0;padding:.6rem .9rem;font-weight:600;background:rgba(0,0,0,.35);color:#fff">{{ transmissao.titulo }}</p>{% endif %}
+        {% else %}
+          <div id="player" style="display:flex;align-items:center;justify-content:center;text-align:center;min-height:240px;padding:1.5rem;background:#f4efe6;border-radius:inherit;color:#555">
+            <span>Em breve publicaremos aqui o próximo culto. Fique atento!</span>
+          </div>
+        {% endif %}
       </div>
 
     </div>
@@ -42,78 +50,3 @@
   </div>
 
 </section>
-
-<script>
-let player;
-let isPlayerReady = false;
-let isPlaying = false;
-
-// Carrega API apenas uma vez
-if (!document.getElementById('yt-api-script')) {
-  const tag = document.createElement('script');
-  tag.id = 'yt-api-script';
-  tag.src = "https://www.youtube.com/iframe_api";
-  document.head.appendChild(tag);
-}
-
-// API callback global
-function onYouTubeIframeAPIReady() {  
-  player = new YT.Player('player', {
-    height: '100%',
-    width: '100%',
-    videoId: 'QajqV0MLpaY',
-    playerVars: {
-      autoplay: 0,
-      mute: 1,
-      rel: 0,
-      controls: 1
-    },
-    events: {
-      onReady: () => {
-        isPlayerReady = true;
-      }
-    }
-  });
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-
-  const videoArea = document.getElementById("videoArea");
-  const overlay = document.getElementById("videoOverlay");
-
-  if (!videoArea) return;
-
-  // DESKTOP
-  videoArea.addEventListener("mouseenter", () => {
-    if (isPlayerReady && player && !isPlaying) {
-      player.playVideo();
-      isPlaying = true;
-      if (overlay) overlay.style.opacity = "0";
-    }
-  });
-
-  videoArea.addEventListener("mouseleave", () => {
-    if (isPlayerReady && player && isPlaying) {
-      player.pauseVideo();
-      isPlaying = false;
-      if (overlay) overlay.style.opacity = "1";
-    }
-  });
-
-  // MOBILE (TOUCH)
-  videoArea.addEventListener("click", () => {
-    if (!isPlayerReady || !player) return;
-
-    if (!isPlaying) {
-      player.playVideo();
-      isPlaying = true;
-      if (overlay) overlay.style.opacity = "0";
-    } else {
-      player.pauseVideo();
-      isPlaying = false;
-      if (overlay) overlay.style.opacity = "1";
-    }
-  });
-
-});
-</script>

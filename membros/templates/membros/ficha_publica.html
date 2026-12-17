@@ -1,0 +1,175 @@
+{% extends "global/base.html" %}
+{% block title %} Ficha de Membro {% endblock title %}
+{% block content %}
+<section id="about_page" class="about_page bg-cover">
+  <div class="container">
+    <div class="col-ms-12 text-center mt-6 my-5">
+      <h1 data-aos="fade-up" class="text-white pt-4">FICHA DE MEMBRO</h1>
+      <div class="divider"></div>
+      <p class="about_text text-white" data-aos="fade-up" style="font-weight:400;font-size:12pt">
+        Preencha a sua ficha de membro. A secretaria da igreja recebe-a, confirma os dados e regista-o.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="py-5" id="ficha-membro">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        {% if enviado %}
+          <div class="alert alert-success" role="status"><i class="bx bx-check-circle"></i> A sua ficha foi enviada. A secretaria vai rever os dados e entrar em contacto se for necessário. Deus o abençoe!</div>
+        {% endif %}
+        {% for message in messages %}<div class="alert alert-danger">{{ message }}</div>{% endfor %}
+        {% if form.errors %}<div class="alert alert-danger" id="fm-erros">Verifique os campos assinalados e envie de novo.</div>{% endif %}
+
+        <div id="contact" class="contat-content-form fp-card">
+          <div class="section-heading">
+            <h3 class="mb-2">Ficha de Membro</h3>
+            <p class="mb-0">Preencha os campos que conhecer. Só o <strong>nome</strong> e um <strong>contacto</strong> são obrigatórios.</p>
+          </div>
+
+          <!-- Passos -->
+          <ol class="fp-steps" id="fp-steps">
+            <li><button type="button" class="on" data-go="1"><b>1</b><span>Identificação<small>Parte I</small></span></button></li>
+            <li><button type="button" data-go="2"><b>2</b><span>Vida cristã<small>Parte II</small></span></button></li>
+          </ol>
+          <div class="fp-bar"><span id="fp-bar" style="width:50%"></span></div>
+
+          <form method="post" enctype="multipart/form-data" novalidate id="fp-form">
+            {% csrf_token %}
+            <div style="position:absolute;left:-9999px" aria-hidden="true">{{ form.website }}</div>
+            {{ form.ficha_numero }}
+
+            {% for secao in form.secoes %}
+            <fieldset class="fp-step" data-step="{{ forloop.counter }}">
+              <legend><small>{{ secao.num }}</small>{{ secao.title }}</legend>
+
+              {% if forloop.first %}
+              <div class="fp-fld full fp-foto">
+                <label for="{{ form.foto.id_for_label }}">Fotografia (opcional)</label>
+                {{ form.foto }}
+                {% for e in form.foto.errors %}<div class="fp-err">{{ e }}</div>{% endfor %}
+              </div>
+              {% endif %}
+
+              <div class="fp-grid">
+              {% for item in secao.campos %}{% with c=item.def bf=item.bf %}
+                {% if c.name != 'ficha_numero' %}
+                <div class="fp-fld {% if c.full or c.type == 'textarea' or c.type == 'checkboxes' %}full{% endif %}" data-campo="{{ c.name }}">
+                  {% if c.type == 'radio' or c.type == 'checkboxes' %}
+                    <span class="fp-lbl">{{ c.label }}</span>
+                    <div class="fp-opts">{% for o in bf %}<label class="fp-opt">{{ o.tag }}<span>{{ o.choice_label }}</span></label>{% endfor %}</div>
+                  {% else %}
+                    <label for="{{ bf.id_for_label }}">{{ c.label }}</label>
+                    {{ bf }}
+                  {% endif %}
+                  {% for e in bf.errors %}<div class="fp-err">{{ e }}</div>{% endfor %}
+                </div>
+                {% endif %}
+              {% endwith %}{% endfor %}
+              </div>
+
+              <div class="fp-nav">
+                {% if forloop.first %}
+                  <span></span>
+                  <button type="button" class="btn btn-brand" data-next>Continuar <i class="bx bx-right-arrow-alt"></i></button>
+                {% else %}
+                  <button type="button" class="fp-back" data-back><i class="bx bx-left-arrow-alt"></i> Voltar</button>
+                  <button type="submit" class="btn btn-brand">Enviar ficha</button>
+                {% endif %}
+              </div>
+            </fieldset>
+            {% endfor %}
+            <p class="text-muted small mt-3 mb-0">Os seus dados são vistos apenas pela secretaria e pela administração da igreja.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* cartão: sem a altura fixa do formulário de contacto (era o que o fazia sair do sítio) */
+  #ficha-membro .fp-card{height:auto;padding:2rem}
+  .fp-steps{list-style:none;display:flex;gap:.75rem;margin:1.5rem 0 .6rem;padding:0}
+  .fp-steps li{flex:1;min-width:0}
+  .fp-steps button{width:100%;display:flex;align-items:center;gap:.7rem;padding:.65rem .9rem;border:1px solid #dde3ee;border-radius:12px;background:#f4f6fa;color:#516078;text-align:left;cursor:pointer;font:inherit}
+  .fp-steps button b{flex:none;width:2rem;height:2rem;border-radius:50%;background:#dde3ee;color:#26599D;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+  .fp-steps button span{display:flex;flex-direction:column;line-height:1.2;font-weight:600;min-width:0}
+  .fp-steps button small{font-weight:400;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+  .fp-steps button.on{background:#fff;border-color:#26599D;color:#16315a;box-shadow:0 4px 14px rgba(38,89,157,.15)}
+  .fp-steps button.on b{background:#26599D;color:#fff}
+  .fp-steps button.done b{background:#2e8b57;color:#fff}
+  .fp-bar{height:4px;background:#e8edf5;border-radius:4px;overflow:hidden;margin-bottom:1.5rem}
+  .fp-bar span{display:block;height:100%;background:linear-gradient(90deg,#26599D,#00a6e0);transition:width .3s}
+  .fp-step{border:0;padding:0;margin:0;min-width:0}
+  .fp-step legend{float:none;width:auto;padding:0;margin:0 0 1rem;font-size:1.25rem;font-weight:700;color:#26599D}
+  .fp-step legend small{display:block;font-size:.7rem;letter-spacing:.14em;color:#7c8aa3;font-weight:600}
+  .fp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.25rem}
+  .fp-fld{min-width:0}.fp-fld.full{grid-column:1/-1}
+  .fp-fld>label,.fp-lbl{display:block;font-weight:600;font-size:.88rem;color:#1f2937;margin-bottom:.35rem}
+  #ficha-membro .fp-fld .form-control,#ficha-membro .fp-fld .form-select,#ficha-membro .fp-foto input[type=file]{
+    display:block;width:100%;height:46px;padding:.55rem .85rem;background-color:#f4f6fa!important;border:1px solid #dde3ee!important;border-radius:10px;font-size:.95rem;color:#1f2937;box-shadow:none}
+  #ficha-membro .fp-fld textarea.form-control{height:auto;min-height:96px}
+  #ficha-membro .fp-fld .form-control:focus,#ficha-membro .fp-fld .form-select:focus{background-color:#fff!important;border-color:#26599D!important;box-shadow:0 0 0 3px rgba(38,89,157,.15);outline:0}
+  .fp-foto{margin-bottom:1rem}.fp-foto input[type=file]{height:auto!important;padding:.5rem .85rem!important}
+  .fp-opts{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem}
+  .fp-fld .fp-opts.cols,.fp-fld.full .fp-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1.25rem}
+  .fp-opt{display:flex;align-items:center;gap:.55rem;margin:0;font-weight:400!important;cursor:pointer;min-width:0}
+  .fp-opt input{flex:none;width:1.1rem!important;height:1.1rem!important;margin:0;padding:0;accent-color:#26599D}
+  .fp-opt span{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+  .fp-err{color:#c0392b;font-size:.8rem;margin-top:.25rem}
+  #ficha-membro .fp-fld.is-bad .form-control,#ficha-membro .fp-fld.is-bad .form-select{border-color:#c0392b!important;background-color:#fff5f4!important}
+  .fp-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid #e8edf5}
+  .fp-back{background:none;border:1px solid #dde3ee;border-radius:50px;padding:.6rem 1.2rem;color:#26599D;font-weight:600;cursor:pointer}
+  .fp-back:hover{background:#f4f6fa}
+  #fp-form.js .fp-step{display:none}#fp-form.js .fp-step.on{display:block}
+  @media(max-width:767px){
+    #ficha-membro .fp-card{padding:1.1rem}
+    .fp-grid{grid-template-columns:1fr}
+    .fp-fld.full .fp-opts{grid-template-columns:1fr}
+    .fp-steps button small{display:none}
+    .fp-steps button{padding:.55rem .6rem}
+    .fp-nav .btn,.fp-back{flex:1;text-align:center;justify-content:center}
+  }
+</style>
+<script>
+(function(){
+  var form=document.getElementById('fp-form'); if(!form) return;
+  form.classList.add('js');
+  var steps=[].slice.call(form.querySelectorAll('.fp-step')),
+      btns=[].slice.call(document.querySelectorAll('#fp-steps button')),
+      bar=document.getElementById('fp-bar'), atual=1;
+
+  function ir(n,rolar){
+    atual=n;
+    steps.forEach(function(s){ s.classList.toggle('on', +s.dataset.step===n); });
+    btns.forEach(function(b){ var k=+b.dataset.go; b.classList.toggle('on',k===n); b.classList.toggle('done',k<n); });
+    bar.style.width=(n/steps.length*100)+'%';
+    if(rolar!==false){ var t=document.getElementById('fp-steps'); window.scrollTo({top:t.getBoundingClientRect().top+window.pageYOffset-90,behavior:'smooth'}); }
+  }
+  function marcar(el,msg){
+    var f=el.closest('.fp-fld'); f.classList.add('is-bad');
+    var e=f.querySelector('.fp-err.js'); if(!e){ e=document.createElement('div'); e.className='fp-err js'; f.appendChild(e); }
+    e.textContent=msg;
+  }
+  function limpar(){ form.querySelectorAll('.is-bad').forEach(function(f){f.classList.remove('is-bad')}); form.querySelectorAll('.fp-err.js').forEach(function(e){e.remove()}); }
+  // Parte I: nome + um contacto
+  function validarPasso1(){
+    limpar();
+    var nome=form.querySelector('[name=nome]'), tel=form.querySelector('[name=telefone]'), wa=form.querySelector('[name=whatsapp]'), ok=true, primeiro=null;
+    if(!nome.value.trim()){ marcar(nome,'Indique o seu nome completo.'); ok=false; primeiro=nome; }
+    if(!tel.value.trim() && !wa.value.trim()){ marcar(tel,'Indique um telefone ou WhatsApp para contacto.'); ok=false; primeiro=primeiro||tel; }
+    if(primeiro) primeiro.focus();
+    return ok;
+  }
+  form.querySelectorAll('[data-next]').forEach(function(b){ b.addEventListener('click',function(){ if(validarPasso1()) ir(2); }); });
+  form.querySelectorAll('[data-back]').forEach(function(b){ b.addEventListener('click',function(){ ir(1); }); });
+  btns.forEach(function(b){ b.addEventListener('click',function(){ var k=+b.dataset.go; if(k>1 && !validarPasso1()){ ir(1,false); return; } ir(k); }); });
+  form.addEventListener('submit',function(e){ if(!validarPasso1()){ e.preventDefault(); ir(1); } });
+  // se o servidor devolveu erros, abre o passo do primeiro erro
+  var erro=form.querySelector('.fp-err'); if(erro){ ir(+erro.closest('.fp-step').dataset.step,false); } else { ir(1,false); }
+})();
+</script>
+{% endblock content %}
